@@ -17,7 +17,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.Drive.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Peripherals;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
-import org.firstinspires.ftc.teamcode.Subsystems.Superstructure;
 
 @Autonomous
 public class TestPathing extends LinearOpMode {
@@ -26,12 +25,11 @@ public class TestPathing extends LinearOpMode {
         Peripherals peripherals = new Peripherals("Peripherals");
         LimelightHelpers limelight = new LimelightHelpers("ll");
         Drive drive = new Drive("drive", new DriveIO("Drive"), peripherals, limelight);
-        Superstructure superstructure = new Superstructure("Superstructure", false, new Intake("intake", new IntakeIO("Intake")), new Shooter("shooter", new ShooterIO("Shooter")), drive);
         CommandScheduler scheduler = new CommandScheduler();
-        PurepursuitFollower path = new PurepursuitFollower("OneMeter", drive, superstructure);
+        PurepursuitFollower path = new PurepursuitFollower("ShootAndScore.polarpath", drive);
 
         try {
-            superstructure.init(hardwareMap);
+            drive.init(hardwareMap);
             boolean loaded = path.prepare();
             telemetry.setMsTransmissionInterval(100);
             while (opModeInInit()) {
@@ -50,7 +48,7 @@ public class TestPathing extends LinearOpMode {
             scheduler.schedule(path);
             long nextTelemetry = 0;
             while (opModeIsActive()) {
-                superstructure.periodic();
+                drive.periodic();
                 scheduler.run();
 
                 long now = System.nanoTime();

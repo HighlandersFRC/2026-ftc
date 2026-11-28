@@ -47,7 +47,8 @@ public class Drive extends SubsystemBase {
 
         if (systemState == DriveState.ALIGNING) {
             autoAlign(isRed);
-        }
+            return;
+        } 
 
         io.setMotors(translation, rotation, Math.toRadians(peripherals.getYaw()));
     }
@@ -55,8 +56,8 @@ public class Drive extends SubsystemBase {
     private void autoTarget(Pose2D targetPose) {
         Pose2D currentPose = getPose();
 
-        double xPower = Constants.Drive.DrivePID.xController.calculate(currentPose.getX(DistanceUnit.METER), targetPose.getX(DistanceUnit.METER));
-        double yPower = Constants.Drive.DrivePID.yController.calculate(currentPose.getY(DistanceUnit.METER), targetPose.getY(DistanceUnit.METER));
+        double xPower = Constants.Drive.DrivePID.xController.calculate(currentPose.getX(DistanceUnit.METER) * 50, targetPose.getX(DistanceUnit.METER));
+        double yPower = Constants.Drive.DrivePID.yController.calculate(currentPose.getY(DistanceUnit.METER) * 50, targetPose.getY(DistanceUnit.METER));
         double headingPower = Constants.Drive.DrivePID.headingController.calculate(currentPose.getHeading(AngleUnit.RADIANS), targetPose.getHeading(AngleUnit.RADIANS));
 
         Vector translation = new Vector(xPower, yPower);

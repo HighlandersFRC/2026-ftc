@@ -37,29 +37,28 @@ public class Robot extends LinearOpMode {
 
 
         waitForStart();
+        boolean optionsWasPressed = false;
 
         while(opModeIsActive()) {
-            superstructure.periodic();
-            // Shooter
-            if (gamepad1.right_trigger > 0) {
-                drive.autoAlign(false); // False for blue true for red
+            // Pick one superstructure state each loop, with shooting taking priority over intake.
+            if (gamepad1.right_bumper) {
+                superstructure.setWantedState(Superstate.MANUAL_SHOOT);
+            } else if (gamepad1.right_trigger > 0) {
                 superstructure.setWantedState(Superstate.SHOOT);
-            } else {
-                superstructure.setWantedState(Superstate.DEFAULT);
-            }
-
-            if (gamepad1.right_bumper) superstructure.setWantedState(Superstate.MANUAL_SHOOT);
-            // Intake
-            if (gamepad1.left_trigger > 0) {
+            } else if (gamepad1.left_trigger > 0) {
                 superstructure.setWantedState(Superstate.INTAKE);
             } else {
                 superstructure.setWantedState(Superstate.DEFAULT);
             }
 
-            // Drive
-            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, true);
+            superstructure.periodic();
 
-            if (gamepad1.options) peripherals.configureMouseSensor();
+            // Drive
+            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, false);
+
+            boolean optionsPressed = gamepad1.options;
+            if (optionsPressed && !optionsWasPressed) peripherals.configureMouseSensor();
+            optionsWasPressed = optionsPressed;
 
             TelemetryPacket packet = new TelemetryPacket();
             packet.put("Pose x", peripherals.getPose().getX(DistanceUnit.METER));

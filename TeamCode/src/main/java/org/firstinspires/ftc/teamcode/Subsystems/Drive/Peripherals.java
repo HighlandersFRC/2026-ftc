@@ -36,22 +36,26 @@ public class Peripherals extends SubsystemBase {
     }
 
     public void resetOdometry(Pose2D newPose) {
-        double linearScalar = Constants.Physical.MOUSE_SENSOR_LINEAR_SCALAR;
+        double linearScalar = getLinearScalar();
         mouse.setPosition(new SparkFunOTOS.Pose2D(
                 newPose.getX(DistanceUnit.METER) / linearScalar,
                 newPose.getY(DistanceUnit.METER) / linearScalar,
                 newPose.getHeading(AngleUnit.DEGREES)));
+        fieldX = newPose.getX(DistanceUnit.METER);
+        fieldY = newPose.getY(DistanceUnit.METER);
+        theta = newPose.getHeading(AngleUnit.DEGREES);
     }
 
     public void updateMouse() {
         SparkFunOTOS.Pose2D field = mouse.getPosition();
-        fieldX = field.x;
-        fieldY = field.y;
+        double linearScalar = getLinearScalar();
+        fieldX = field.x * linearScalar;
+        fieldY = field.y * linearScalar;
         theta = field.h;
     }
 
     public Pose2D getPose() {
-        return new Pose2D(DistanceUnit.METER, fieldX * Constants.Physical.MOUSE_SENSOR_LINEAR_SCALAR, fieldY * Constants.Physical.MOUSE_SENSOR_LINEAR_SCALAR, AngleUnit.DEGREES, theta);
+        return new Pose2D(DistanceUnit.METER, fieldX, fieldY, AngleUnit.DEGREES, theta);
     }
 
     public void fuseCameraOdometry(Pose2D cameraPose) {
@@ -59,7 +63,7 @@ public class Peripherals extends SubsystemBase {
 
         SparkFunOTOS.Pose2D otosPose = mouse.getPosition();
 
-        double linearScalar = Constants.Physical.MOUSE_SENSOR_LINEAR_SCALAR;
+        double linearScalar = getLinearScalar();
         double otosX = otosPose.x * linearScalar;
         double otosY = otosPose.y * linearScalar;
         double otosHeading = otosPose.h;
@@ -101,8 +105,8 @@ public class Peripherals extends SubsystemBase {
                 )
         );
 
-        fieldX = fusedX / linearScalar;
-        fieldY = fusedY / linearScalar;
+        fieldX = fusedX;
+        fieldY = fusedY;
         theta = fusedHeading;
     }
 
@@ -119,15 +123,23 @@ public class Peripherals extends SubsystemBase {
     }
 
     public double getX() {
-        return fieldX * Constants.Physical.MOUSE_SENSOR_LINEAR_SCALAR;
+        return fieldX;
     }
 
     public double getY() {
-        return fieldY * Constants.Physical.MOUSE_SENSOR_LINEAR_SCALAR;
+        return fieldY;
     }
 
     public double getYaw() {
         return theta;
+    }
+
+    private double getLinearScalar() {
+        double scalar = Constants.Physical.MOUSE_SENSOR_LINEAR_SCALAR;
+        if (Double.isNaN(scalar) || Double.isInfinite(scalar) || scalar <= 0) {
+            throw new IllegalStateException("MOUSE_SENSOR_LINEAR_SCALAR must be finite and positive");
+        }
+        return scalar;
     }
 
 }

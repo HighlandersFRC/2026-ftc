@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
@@ -50,12 +51,13 @@ public class Constants {
     }
 
 
+    @Config
     public static class Physical {
        public static final double TOP_SPEED = 1.0;
        public static final double MAX_ANGULAR_SPEED = -1.0;
 
-       public static final SparkFunOTOS.Pose2D MOUSE_SENSOR_MOUNTED_POSE = new SparkFunOTOS.Pose2D(-0.2159, 0.1016, -90);
-       public static final double MOUSE_SENSOR_LINEAR_SCALAR = 1.0;
+       public static final SparkFunOTOS.Pose2D MOUSE_SENSOR_MOUNTED_POSE = new SparkFunOTOS.Pose2D(inchesToMeters(4.0), inchesToMeters(0.0), -90);
+       public static double MOUSE_SENSOR_LINEAR_SCALAR = 0.833;
        public static final double MOUSE_SENSOR_ANGULAR_SCALAR = 1.0;
        public static final double GOBUILDA_MOTOR_TICKS_PER_REV = 28.0;
     }
@@ -63,9 +65,9 @@ public class Constants {
     public static class Catapult {
         public static final double CATAPULT_MOTOR_ZERO = 0.0;
         public static final double CATAPULT_MOTOR_UP = 1.0; // Tune
-        public static final double CATAPULT_TOLERANCE = 10.0; // Tune
+        public static final double CATAPULT_TOLERANCE = 2.0;
 
-        public static final PID CATAPULT_TARGET_PID = new PID(0.0, 0.0, 0.0); // Tune            
+        public static final PID CATAPULT_TARGET_PID = new PID(0.02, 0.0, 0.0);
     }
 
     public static class Intake {
@@ -87,11 +89,12 @@ public class Constants {
         };
 
         public static class DrivePID {
-            public static final PID xController = new PID(1.5, 0, 0); // Tune
-            public static final PID yController = new PID(1.5, 0, 0); // Tune
+            public static final PID xController = new PID(5, 0, 0); // Tune
+            public static final PID yController = new PID(5, 0, 0); // Tune
             public static final PID headingController = new PID(1, 0, 0); // Tune
         }
 
+        @Config
         public static class PurePursuit {
             public static boolean RESET_ODOMETRY_ON_START = true; // Just to get the Mouse Sensor on the same page as the path
 
@@ -105,9 +108,10 @@ public class Constants {
             public static double KP_HEADING = 2.0;
             public static double KD_HEADING = 0.12;
 
+            public static double PATH_POWER_MULTIPLIER = 1.0;
             public static double MAX_TRANSLATION_POWER = 1.0;
             public static double MAX_TURN_POWER = 0.35;
-            public static double MAX_WHEEL_POWER = 0.60;
+            public static double MAX_WHEEL_POWER = 1.0;
 
             public static double CURVE_SLOWDOWN_M = 0.03;
             public static double HEADING_SLOW_RAD = Math.toRadians(25);
@@ -120,6 +124,8 @@ public class Constants {
             public static double SETTLE_SECONDS = 0.20;
             public static double VELOCITY_FILTER_SECONDS = 0.06;
             public static double TIMEOUT_SECONDS = 30.0;
+            // Delay applied when the Shoot event marker fires in ShootAndScore.polarpath.
+            public static double SHOOT_EVENT_WAIT_SECONDS = 1.0;
         }
     }
 

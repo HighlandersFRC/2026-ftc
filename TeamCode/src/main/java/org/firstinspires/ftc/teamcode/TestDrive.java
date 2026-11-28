@@ -9,6 +9,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.DriveIO;
+import org.firstinspires.ftc.teamcode.Subsystems.Drive.DriveState;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Peripherals;
 
 @TeleOp
@@ -28,8 +29,14 @@ public class TestDrive extends LinearOpMode {
             drive.periodic();
 
             // Drive
-            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, true);
+           
 
+            if (gamepad1.a) {
+                drive.setWantedState(DriveState.ALIGNING);
+            } else {
+                drive.setWantedState(DriveState.DEFAULT);
+            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, true);
+            }
             boolean optionsPressed = gamepad1.options;
             if (optionsPressed && !optionsWasPressed) peripherals.configureMouseSensor();
             optionsWasPressed = optionsPressed;

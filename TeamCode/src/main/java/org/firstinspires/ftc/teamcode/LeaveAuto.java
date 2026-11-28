@@ -27,6 +27,9 @@ public class LeaveAuto extends LinearOpMode {
 
         drive.init(hardwareMap);
 
+        waitForStart();
+        if (isStopRequested()) return;
+
         scheduler.schedule(new CommandDrive(drive, peripherals, 1, 0, 0));
 
         while (opModeIsActive()) {

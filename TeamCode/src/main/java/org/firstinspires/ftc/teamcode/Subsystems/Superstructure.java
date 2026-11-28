@@ -49,34 +49,36 @@ public class Superstructure extends SubsystemBase {
         switch (systemState) {
             case DEFAULT:
                 intake.setWantedState(IntakeState.DEFAULT);
+                shooter.setWantedState(ShooterState.DEFAULT);
                 drive.setWantedState(DriveState.DEFAULT);
                 break;
             case IDLE:
                 intake.setWantedState(IntakeState.IDLE);
+                shooter.setWantedState(ShooterState.IDLE);
                 drive.setWantedState(DriveState.DEFAULT);
                 break;
             case INTAKE:
                 intake.setWantedState(IntakeState.INTAKE);
+                shooter.setWantedState(ShooterState.DEFAULT);
                 drive.setWantedState(DriveState.DEFAULT);
                 break;
             case OUTTAKE:
                 intake.setWantedState(IntakeState.OUTTAKE);
+                shooter.setWantedState(ShooterState.DEFAULT);
                 drive.setWantedState(DriveState.DEFAULT);
                 break;
             case SHOOT:
+                intake.setWantedState(IntakeState.DEFAULT);
                 shooter.setWantedState(ShooterState.SHOOT);
                 drive.setWantedState(DriveState.ALIGNING);
                 if (shooter.isAtTargetPosition() && drive.validateAutoAlign(isRed)) {
-                    shooter.setWantedState(ShooterState.DEFAULT);
                     drive.setWantedState(DriveState.DEFAULT);
                 }
                 break;
             case MANUAL_SHOOT:
+                intake.setWantedState(IntakeState.DEFAULT);
                 shooter.setWantedState(ShooterState.SHOOT);
                 drive.setWantedState(DriveState.DEFAULT);
-                if (shooter.isAtTargetPosition()) {
-                    shooter.setWantedState(ShooterState.DEFAULT);
-                }
                 break;
         }
     }

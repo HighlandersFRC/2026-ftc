@@ -15,6 +15,7 @@ public class ShooterIO extends SubsystemBase {
     public void init(HardwareMap hardwareMap) {
         catapultMotor = hardwareMap.dcMotor.get(Constants.InitInfo.Shooter.SHOOTER_NAME);
         catapultMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        catapultMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public double getCurrentPosition() {
