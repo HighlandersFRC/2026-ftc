@@ -33,12 +33,12 @@ public class drive extends LinearOpMode{
             double x = gamepad1.left_stick_x*1.1;
             double rx = -gamepad1.right_stick_x;
 
-            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx) , 1);
 
-            double flp = (-y+x-rx)/denominator;
-            double blp = (-y+x+rx)/denominator;
-            double frp = (y+x-rx)/denominator;
-            double brp = (-y-x-rx)/denominator;
+
+            double flp = (-y+x-rx);
+            double blp = (-y+x+rx);
+            double frp = (y+x-rx);
+            double brp = (-y-x-rx);
 
             frontleft.setPower(flp);
             frontright.setPower(frp);
