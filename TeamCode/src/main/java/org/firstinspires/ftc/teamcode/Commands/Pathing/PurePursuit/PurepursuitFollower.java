@@ -104,9 +104,9 @@ public class PurepursuitFollower implements Command {
             throw new IllegalArgumentException("Path name is empty");
         }
         name = name.trim();
-        if (!name.endsWith(".polarpath") && !name.endsWith(".polarpaths")
+        if (!name.endsWith(".kqpath") && !name.endsWith(".kqpaths")
                 && !name.endsWith(".json")) {
-            name += ".polarpath";
+            name += ".kqpath";
         }
         return new JSONLoader(AppUtil.getDefContext(), name).getJSON();
     }

@@ -28,7 +28,7 @@ public class LeavePathing extends LinearOpMode {
         DriveIO driveIO = new DriveIO("Drive");
         Drive drive = new Drive("drive", driveIO, peripherals, limelight);
         CommandScheduler scheduler = new CommandScheduler();
-        PurepursuitFollower path = new PurepursuitFollower("Leave.polarpath", drive);
+        PurepursuitFollower path = new PurepursuitFollower("Leave.kqpath", drive);
 
         try {
             drive.init(hardwareMap);

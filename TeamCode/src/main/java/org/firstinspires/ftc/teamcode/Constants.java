@@ -124,7 +124,6 @@ public class Constants {
             public static double SETTLE_SECONDS = 0.20;
             public static double VELOCITY_FILTER_SECONDS = 0.06;
             public static double TIMEOUT_SECONDS = 30.0;
-            // Delay applied when the Shoot event marker fires in ShootAndScore.polarpath.
             public static double SHOOT_EVENT_WAIT_SECONDS = 1.0;
         }
     }

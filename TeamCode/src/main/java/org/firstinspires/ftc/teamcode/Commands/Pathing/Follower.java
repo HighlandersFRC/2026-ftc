@@ -84,10 +84,10 @@ public class Follower implements Command {
     public boolean prepare() {
         try {
             String fileName = pathName;
-            if (!fileName.endsWith(".polarpath") &&
-                    !fileName.endsWith(".polarpaths") &&
+            if (!fileName.endsWith(".kqpath") &&
+                    !fileName.endsWith(".kqpaths") &&
                     !fileName.endsWith(".json")) {
-                fileName += ".polarpath";
+                fileName += ".kqpath";
             }
             JSONObject json = new JSONLoader(AppUtil.getDefContext(), fileName).getJSON();
             JSONArray points = json.getJSONArray("sampled_points");

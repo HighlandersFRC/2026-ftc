@@ -31,7 +31,6 @@ public class JSONLoader {
                     StandardCharsets.UTF_8
             );
 
-            // Parse .polarpath exactly like JSON
             json = new JSONObject(content);
 
         } catch (Exception e) {
