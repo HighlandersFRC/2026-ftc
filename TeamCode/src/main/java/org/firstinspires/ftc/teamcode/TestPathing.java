@@ -26,7 +26,7 @@ public class TestPathing extends LinearOpMode {
         LimelightHelpers limelight = new LimelightHelpers("ll");
         Drive drive = new Drive("drive", new DriveIO("Drive"), peripherals, limelight);
         CommandScheduler scheduler = new CommandScheduler();
-        PurepursuitFollower path = new PurepursuitFollower("ShootAndScore.kqpath", drive);
+        PurepursuitFollower path = new PurepursuitFollower("HumanPlayerAuto.kqpath", drive);
 
         try {
             drive.init(hardwareMap);
