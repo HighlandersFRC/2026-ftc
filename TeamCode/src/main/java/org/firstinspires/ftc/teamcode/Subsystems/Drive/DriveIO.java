@@ -33,11 +33,23 @@ public class DriveIO extends SubsystemBase {
     }
 
     public void setMotors(Vector vector, double turnValue, double yawRadians) {
+        setMotors(vector, turnValue, yawRadians, 1.0);
+    }
+
+    /** Reverse autonomous translation while preserving the normal turn direction. */
+    public void setAutoMotors(Vector vector, double turnValue, double yawRadians) {
+        setMotors(vector, turnValue, yawRadians, -1.0);
+    }
+
+    private void setMotors(Vector vector, double turnValue, double yawRadians, double direction) {
         double cos = Math.cos(yawRadians);
         double sin = Math.sin(yawRadians);
 
         double x = vector.getI() * cos + vector.getJ() * sin;
         double y = -vector.getI() * sin + vector.getJ() * cos;
+
+        x *= direction;
+        y *= direction;
 
         double frontLeft  = y + x + turnValue;
         double backLeft   = y - x + turnValue;

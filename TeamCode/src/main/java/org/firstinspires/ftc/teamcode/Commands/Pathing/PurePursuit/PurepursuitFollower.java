@@ -48,8 +48,8 @@ import java.util.Map;
 
 public class PurepursuitFollower implements Command {
 
-    private static final double POSE_X_SIGN = 1.0;
-    private static final double POSE_Y_SIGN = -1.0;
+    private static final double POSE_X_SIGN = -1.0;
+    private static final double POSE_Y_SIGN = 1.0;
     private static final double HEADING_SIGN = -1.0;
 
     private static final double PATH_X_SIGN = 1.0;

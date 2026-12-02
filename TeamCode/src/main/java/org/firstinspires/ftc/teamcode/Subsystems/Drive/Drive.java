@@ -33,7 +33,7 @@ public class Drive extends SubsystemBase {
     }
 
     public void followTrajectory(Vector vector, double turnValue, double yawRadians) {
-        io.setMotors(vector, turnValue, yawRadians);
+        io.setAutoMotors(vector, turnValue, yawRadians);
     }
 
     public void stopMotors() {
