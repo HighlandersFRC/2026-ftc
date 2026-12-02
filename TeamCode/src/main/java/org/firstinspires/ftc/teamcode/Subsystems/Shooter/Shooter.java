@@ -24,9 +24,7 @@ public class Shooter extends SubsystemBase {
      io.init(hardwareMap);
     }
     public boolean isAtTargetPosition() {
-        double currentPos = io.getCurrentPosition();
-
-        return Constants.withinTolerance(currentPos, Constants.Catapult.CATAPULT_MOTOR_UP, Constants.Catapult.CATAPULT_TOLERANCE);
+        return io.validateCatapult();
     }
 
     @Override
@@ -43,6 +41,6 @@ public class Shooter extends SubsystemBase {
                 break;
         }
 
-        io.runCatapultMotor(target_position);
+        io.runCatapult(target_position);
     }
 }

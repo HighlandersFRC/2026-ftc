@@ -22,7 +22,8 @@ public class Constants {
         }
 
         public static class Shooter {
-            public static final String SHOOTER_NAME = "shooter_motor";
+            public static final String MASTER_CATAPULT_NAME = "catapult_master";
+            public static final String SLAVE_CATAPULT_NAME = "catapult_slave";
             public static final String HOOD_NAME = "hood_servo";
             public static final String LIMELIGHT_NAME_TAG_DETECTION = "limelight";
         }
