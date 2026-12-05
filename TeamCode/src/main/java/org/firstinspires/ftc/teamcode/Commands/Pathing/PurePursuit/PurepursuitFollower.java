@@ -256,7 +256,6 @@ public class PurepursuitFollower implements Command {
                     return;
                 }
 
-                // Exclude the wait from path time and timeout calculations.
                 startNanos += now - eventWaitStartedNanos;
                 waitingForEvent = false;
                 waitingEventName = null;
@@ -282,26 +281,37 @@ public class PurepursuitFollower implements Command {
             PathPoint end = points[phase.end];
             positionError = Math.hypot(end.getX() - currentX, end.getY() - currentY);
 
-            PathPoint target;
-            double remaining;
-            boolean approachingEnd;
-            if (phase.rotationOnly) {
-                progress = end.getDistance();
-                remaining = 0;
-                target = end;
-                targetHeading = end.getW();
-                crossTrackError = positionError;
-                approachingEnd = true;
-            } else {
-                updateProgress(phase);
-                remaining = Math.max(0, end.getDistance() - progress);
-                target = findLookahead(phase);
-                approachingEnd = remaining <= LOOKAHEAD_M && positionError <= LOOKAHEAD_M;
-                targetHeading = approachingEnd ? end.getW() : pointAt(progress, phase).getW();
-            }
-            targetX = target.getX();
-            targetY = target.getY();
-            headingError = targetHeading - currentHeading;
+       PathPoint target;
+double remaining;
+boolean approachingEnd;
+
+if (phase.rotationOnly) {
+    progress = end.getDistance();
+    remaining = 0;
+    target = end;
+    targetHeading = end.getW();
+    crossTrackError = positionError;
+    approachingEnd = true;
+
+} else {
+    updateProgress(phase);
+
+    remaining = Math.max(0, end.getDistance() - progress);
+
+    target = findLookahead(phase);
+
+    approachingEnd = remaining <= LOOKAHEAD_M
+            && positionError <= LOOKAHEAD_M;
+
+    targetHeading = approachingEnd
+            ? end.getW()
+            : target.getW();
+}
+
+targetX = target.getX();
+targetY = target.getY();
+
+headingError = wrap(targetHeading - currentHeading);
 
             double powerX = KP_X * (targetX - currentX) - KD_X * velocityX;
             double powerY = KP_Y * (targetY - currentY) - KD_Y * velocityY;
@@ -549,9 +559,6 @@ public class PurepursuitFollower implements Command {
 
     private void sendRobotPower(double fieldX, double fieldY,
                                 double ccwPower, double currentHeading) {
-        // Convert the path-frame field command to robot-relative forward/left.
-        // DriveIO is then given yaw 0 so it does not rotate the command again
-        // using the OTOS heading, whose sign is opposite the path heading.
         double cos = Math.cos(currentHeading);
         double sin = Math.sin(currentHeading);
         double robotForward = fieldX * cos + fieldY * sin;

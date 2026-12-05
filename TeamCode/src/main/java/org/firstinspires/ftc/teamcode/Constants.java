@@ -109,7 +109,7 @@ public class Constants {
             public static double KP_HEADING = 2.0;
             public static double KD_HEADING = 0.12;
 
-            public static double PATH_POWER_MULTIPLIER = 1.0;
+            public static double PATH_POWER_MULTIPLIER = 1.5;
             public static double MAX_TRANSLATION_POWER = 1.0;
             public static double MAX_TURN_POWER = 0.35;
             public static double MAX_WHEEL_POWER = 1.0;
