@@ -21,19 +21,19 @@ import org.firstinspires.ftc.teamcode.Subsystems.Superstructure;
 public class Robot extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
-        Peripherals peripherals = new Peripherals("Peripherals");
-        LimelightHelpers limelight = new LimelightHelpers("Limelight");
-
         DriveIO driveIO = new DriveIO("Drive");
-        Drive drive = new Drive("drive", driveIO, peripherals, limelight);
+        Peripherals peripherals = new Peripherals("mouse");
+        LimelightHelpers limelightHelpers = new LimelightHelpers("ll");
+        Drive drive  = new Drive("drive", driveIO, peripherals, limelightHelpers);
 
         IntakeIO intakeIO = new IntakeIO("Intake");
         Intake intake = new Intake("intake", intakeIO);
 
         ShooterIO shooterIO = new ShooterIO("Shooter");
         Shooter shooter = new Shooter("shooter", shooterIO);
-        Superstructure superstructure = new Superstructure("System", false, intake, shooter, drive);
+        Superstructure superstructure = new Superstructure("System", false, intake, shooter);
         superstructure.init(hardwareMap);
+        drive.init(hardwareMap);
 
 
         waitForStart();
@@ -51,19 +51,15 @@ public class Robot extends LinearOpMode {
                 superstructure.setWantedState(Superstate.DEFAULT);
             }
 
+            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, true);
+
             superstructure.periodic();
 
-            // Drive
-            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, false);
 
-            boolean optionsPressed = gamepad1.options;
-            if (optionsPressed && !optionsWasPressed) peripherals.configureMouseSensor();
-            optionsWasPressed = optionsPressed;
 
             TelemetryPacket packet = new TelemetryPacket();
-            packet.put("Pose x", peripherals.getPose().getX(DistanceUnit.METER));
-            packet.put("Pose y", peripherals.getPose().getY(DistanceUnit.METER));
-            packet.put("Pose heading", peripherals.getPose().getHeading(AngleUnit.RADIANS));
+            packet.put("Shooter/MASTER_POS", shooterIO.getMasterPos());
+            packet.put("Shooter/SLAVE_POS", shooterIO.getSlavePos());
             FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
         }

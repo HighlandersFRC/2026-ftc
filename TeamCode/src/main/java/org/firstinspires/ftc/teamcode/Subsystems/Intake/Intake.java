@@ -33,13 +33,13 @@ public class Intake extends SubsystemBase {
         switch (systemState) {
             case IDLE:
             case DEFAULT:
-                io.setPowerPercent(Constants.Intake.DEFAULT_SPEED);
+                io.setPowerPercent(0.0);
                 break;
             case INTAKE:
-                io.setPowerPercent(Constants.Intake.INTAKE_SPEED);
+                io.setPowerPercent(1.0);
                 break;
             case OUTTAKE:
-                io.setPowerPercent(Constants.Intake.OUTTAKE_SPEED);
+                io.setPowerPercent(-1.0);
                 break;
         }
     }

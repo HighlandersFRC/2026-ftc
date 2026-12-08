@@ -27,9 +27,9 @@ public class ShooterIO extends SubsystemBase {
         catapultSlaveMotor.setDirection(DcMotorSimple.Direction.REVERSE); // revesed from master
     }
 
-    public boolean validateCatapult() {
-        boolean masterValidated = Constants.withinTolerance(catapultMasterMotor.getCurrentPosition(), Constants.Catapult.CATAPULT_MOTOR_UP, Constants.Catapult.CATAPULT_TOLERANCE);
-        boolean slaveValidated =  Constants.withinTolerance(-catapultSlaveMotor.getCurrentPosition(), Constants.Catapult.CATAPULT_MOTOR_UP, Constants.Catapult.CATAPULT_TOLERANCE);
+    public boolean validateCatapult(double position) {
+        boolean masterValidated = Constants.withinTolerance(catapultMasterMotor.getCurrentPosition(), position, Constants.Catapult.CATAPULT_TOLERANCE);
+        boolean slaveValidated =  Constants.withinTolerance(catapultSlaveMotor.getCurrentPosition(), position, Constants.Catapult.CATAPULT_TOLERANCE);
 
         return masterValidated && slaveValidated;
     }
@@ -38,13 +38,43 @@ public class ShooterIO extends SubsystemBase {
         double current_master_pos = catapultMasterMotor.getCurrentPosition();
         double master_result = Constants.Catapult.CATAPULT_TARGET_PID.calculate(current_master_pos, targetPos);
 
-        double current_slave_pos = -catapultSlaveMotor.getCurrentPosition();
+        double current_slave_pos = catapultSlaveMotor.getCurrentPosition();
         double slave_result = Constants.Catapult.CATAPULT_TARGET_PID.calculate(current_slave_pos, targetPos);
 
         catapultMasterMotor.setPower(master_result);
         catapultSlaveMotor.setPower(slave_result);
     }
 
+    public void holdCatapult(double targetPos, double holdPower) {
+        double masterError = targetPos - catapultMasterMotor.getCurrentPosition();
+        double slaveError = targetPos - catapultSlaveMotor.getCurrentPosition();
+
+        double masterPower = holdPower
+                + Constants.Catapult.CATAPULT_HOLD_KP * masterError;
+        double slavePower = holdPower
+                + Constants.Catapult.CATAPULT_HOLD_KP * slaveError;
+
+        catapultMasterMotor.setPower(clampMotorPower(masterPower));
+        catapultSlaveMotor.setPower(clampMotorPower(slavePower));
+    }
+
+    private double clampMotorPower(double power) {
+        return Math.max(-1.0, Math.min(1.0, power));
+    }
+
+    public void runMotors(double power) {
+        catapultMasterMotor.setPower(power);
+        catapultSlaveMotor.setPower(power);
+    }
+
+
+    public double getMasterPos() {
+        return catapultMasterMotor.getCurrentPosition();
+    }
+
+    public double getSlavePos() {
+        return catapultSlaveMotor.getCurrentPosition();
+    }
 
     @Override
     public void periodic() {super.periodic();}

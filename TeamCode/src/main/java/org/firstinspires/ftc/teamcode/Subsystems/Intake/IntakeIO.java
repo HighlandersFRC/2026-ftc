@@ -14,11 +14,10 @@ public class IntakeIO extends SubsystemBase {
 
     public void init(HardwareMap hardwareMap) {
         intakeMotor = hardwareMap.dcMotor.get(Constants.InitInfo.Intake.INTAKE_NAME);
-        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
     public void setPowerPercent(double percent) {
-        intakeMotor.setPower(percent / 100);
+        intakeMotor.setPower(percent);
     }
 
     @Override

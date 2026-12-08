@@ -64,11 +64,13 @@ public class Constants {
     }
 
     public static class Catapult {
-        public static final double CATAPULT_MOTOR_ZERO = 0.0;
-        public static final double CATAPULT_MOTOR_UP = 1.0; // Tune
-        public static final double CATAPULT_TOLERANCE = 2.0;
+        public static final double CATAPULT_MOTOR_DOWN = 180.0;
+        public static final double CATAPULT_MOTOR_UP = 20.0; // Tune
+        public static final double CATAPULT_TOLERANCE = 10.0;
+        public static final double CATAPULT_HOLD_KP = 0.01;
+        public static final double CATAPULT_HOLD_POWER = 0.08;
 
-        public static final PID CATAPULT_TARGET_PID = new PID(0.02, 0.0, 0.0);
+        public static final PID CATAPULT_TARGET_PID = new PID(0.01, 0.0, 0.005);
     }
 
     public static class Intake {
