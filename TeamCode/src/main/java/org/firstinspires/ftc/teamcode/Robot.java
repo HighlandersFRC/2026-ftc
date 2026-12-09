@@ -22,9 +22,9 @@ public class Robot extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         DriveIO driveIO = new DriveIO("Drive");
-        Peripherals peripherals = new Peripherals("mouse");
-        LimelightHelpers limelightHelpers = new LimelightHelpers("ll");
-        Drive drive  = new Drive("drive", driveIO, peripherals, limelightHelpers);
+        Peripherals peripherals = new Peripherals("Mouse");
+        LimelightHelpers limelightHelpers = new LimelightHelpers("LL");
+        Drive drive = new Drive("drive", driveIO, peripherals, limelightHelpers);
 
         IntakeIO intakeIO = new IntakeIO("Intake");
         Intake intake = new Intake("intake", intakeIO);
@@ -51,11 +51,15 @@ public class Robot extends LinearOpMode {
                 superstructure.setWantedState(Superstate.DEFAULT);
             }
 
-            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, true);
-
             superstructure.periodic();
 
+            drive.teleopFieldCentric(gamepad1.right_stick_x, gamepad1.left_stick_x, gamepad1.left_stick_y, true);
 
+            boolean optionsPressed = gamepad1.options;
+            if (optionsPressed && !optionsWasPressed) peripherals.configureMouseSensor();
+            optionsWasPressed = optionsPressed;
+
+            drive.periodic();
 
             TelemetryPacket packet = new TelemetryPacket();
             packet.put("Shooter/MASTER_POS", shooterIO.getMasterPos());

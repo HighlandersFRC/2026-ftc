@@ -8,6 +8,8 @@ import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.firstinspires.ftc.teamcode.Tools.Command;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Drive;
 import org.firstinspires.ftc.teamcode.Tools.SubsystemBase;
+import org.firstinspires.ftc.teamcode.Subsystems.Superstate;
+import org.firstinspires.ftc.teamcode.Subsystems.Superstructure;
 import org.firstinspires.ftc.teamcode.Tools.JSONLoader;
 import org.firstinspires.ftc.teamcode.Tools.Vector;
 import org.json.JSONArray;
@@ -47,7 +49,15 @@ import java.util.Locale;
 import java.util.Map;
 
 public class PurepursuitFollower implements Command {
+    private boolean pathPaused = false;
+    private int intakeShootStage = 0;
+// 0 = inactive, 1 = intake, 2 = shoot, 3 = default
 
+    private long intakeShootStageStartedNanos = 0;
+    private long pathPauseStartedNanos = 0;
+
+    private static final long INTAKE_DURATION_NANOS = 3_000_000_000L;
+    private static final long DEFAULT_DELAY_NANOS = 400_000_000L;
     private static final double POSE_X_SIGN = -1.0;
     private static final double POSE_Y_SIGN = 1.0;
     private static final double HEADING_SIGN = -1.0;
@@ -60,9 +70,10 @@ public class PurepursuitFollower implements Command {
     
     private final String pathName;
     private final Drive drive;
+    private final Superstructure superstructure;
     private PathPoint[] points;
     private Phase[] phases;
-    private final Map<String, Double> waitBindings = new HashMap<>();
+    private final Map<String, Superstate> stateBindings = new HashMap<>();
     private List<PathEvent> events = new ArrayList<>();
     private int nextEventIndex;
     private int phaseIndex;
@@ -89,14 +100,23 @@ public class PurepursuitFollower implements Command {
 
 
     public PurepursuitFollower(String pathName, Drive drive) {
+        this(pathName, drive, null);
+    }
+
+    public PurepursuitFollower(String pathName, Drive drive, Superstructure superstructure) {
         if (drive == null) throw new IllegalArgumentException("drive is null");
         this.pathName = pathName;
         this.drive = drive;
+        this.superstructure = superstructure;
     }
 
     public void eventBindings() {
-        waitBindings.clear();
-        waitBindings.put("shoot", SHOOT_EVENT_WAIT_SECONDS);
+        stateBindings.clear();
+        stateBindings.put("shoot", Superstate.SHOOT);
+        stateBindings.put("intake", Superstate.INTAKE);
+        stateBindings.put("idle", Superstate.IDLE);
+        stateBindings.put("default", Superstate.DEFAULT);
+        stateBindings.put("outtake", Superstate.OUTTAKE);
     }
 
     public JSONObject loadPath(String name) {
@@ -223,6 +243,10 @@ public class PurepursuitFollower implements Command {
             nextEventIndex = 0;
             waitingForEvent = false;
             waitingEventName = null;
+            pathPaused = false;
+            intakeShootStage = 0;
+            intakeShootStageStartedNanos = 0;
+            pathPauseStartedNanos = 0;
             eventWaitStartedNanos = 0;
             eventWaitDurationNanos = 0;
             settleStarted = -1;
@@ -259,10 +283,13 @@ public class PurepursuitFollower implements Command {
                 startNanos += now - eventWaitStartedNanos;
                 waitingForEvent = false;
                 waitingEventName = null;
+
                 havePreviousPose = false;
                 velocityX = velocityY = angularVelocity = 0;
                 dt = 0;
             }
+
+
 
             double elapsed = (now - startNanos) / 1e9;
             validateSettings();
@@ -271,6 +298,13 @@ public class PurepursuitFollower implements Command {
                 return;
             }
             runDueEvents(elapsed, now);
+            if (pathPaused) {
+                stopOutput();
+                status = intakeShootStage == 1 ? "Intaking"
+                        : intakeShootStage == 2 ? "Shooting"
+                          : "Returning to default";
+                return;
+            }
             if (waitingForEvent) {
                 stopOutput();
                 status = "Waiting for " + waitingEventName;
@@ -423,21 +457,112 @@ headingError = wrap(targetHeading - currentHeading);
         Collections.sort(events, Comparator.comparingDouble(event -> event.time));
     }
 
+
+
+
     private void runDueEvents(double elapsed, long now) {
+
+        // Handle an active intake -> shoot -> default sequence.
+        if (pathPaused) {
+
+            if (intakeShootStage == 1) {
+                if (now - intakeShootStageStartedNanos
+                        >= INTAKE_DURATION_NANOS) {
+
+                    superstructure.setWantedState(Superstate.SHOOT);
+
+                    intakeShootStage = 2;
+                    intakeShootStageStartedNanos = now;
+                }
+
+                return;
+            }
+
+            if (intakeShootStage == 2) {
+                if (now - intakeShootStageStartedNanos
+                        >= (long) (SHOOT_EVENT_WAIT_SECONDS * 1e9)) {
+
+                    superstructure.setWantedState(Superstate.DEFAULT);
+
+                    intakeShootStage = 3;
+                    intakeShootStageStartedNanos = now;
+                }
+
+                return;
+            }
+
+            if (intakeShootStage == 3) {
+                if (now - intakeShootStageStartedNanos
+                        >= DEFAULT_DELAY_NANOS) {
+
+                    // Resume path timing only after DEFAULT is entered.
+                    startNanos += now - pathPauseStartedNanos;
+
+                    pathPaused = false;
+                    intakeShootStage = 0;
+
+                    havePreviousPose = false;
+                    velocityX = velocityY = angularVelocity = 0;
+                    previousNanos = now;
+                }
+
+                return;
+            }
+        }
+
         while (nextEventIndex < events.size()
                 && events.get(nextEventIndex).time <= elapsed) {
+
             PathEvent event = events.get(nextEventIndex++);
-            Double waitSeconds = waitBindings.get(event.name.toLowerCase(Locale.US));
-            if (waitSeconds == null) {
-                System.out.println("PURE PURSUIT: No event binding for '" + event.name + "'");
+            String eventName = event.name.toLowerCase(Locale.US);
+
+            if (superstructure == null) {
+                System.out.println("PURE PURSUIT: Event '" + event.name
+                        + "' requires a Superstructure binding");
                 continue;
             }
+
+            // Custom intake -> shoot -> default event.
+            if (eventName.equals("intakeshoot")) {
+
+                if (!finite(SHOOT_EVENT_WAIT_SECONDS)
+                        || SHOOT_EVENT_WAIT_SECONDS < 0) {
+                    throw new IllegalArgumentException(
+                            "Invalid shooting wait duration");
+                }
+
+                superstructure.setWantedState(Superstate.INTAKE);
+
+                pathPaused = true;
+                intakeShootStage = 1;
+
+                intakeShootStageStartedNanos = now;
+                pathPauseStartedNanos = now;
+
+                return;
+            }
+
+            Superstate state = stateBindings.get(eventName);
+
+            if (state == null) {
+                System.out.println("PURE PURSUIT: No event binding for '"
+                        + event.name + "'");
+                continue;
+            }
+
+            superstructure.setWantedState(state);
+
+            if (state != Superstate.SHOOT) continue;
+
+            double waitSeconds = SHOOT_EVENT_WAIT_SECONDS;
+
             if (!finite(waitSeconds) || waitSeconds < 0) {
-                throw new IllegalArgumentException("Wait for event '" + event.name
-                        + "' must be a finite, nonnegative number of seconds");
+                throw new IllegalArgumentException(
+                        "Invalid shooting wait duration");
             }
 
             eventWaitDurationNanos = (long) (waitSeconds * 1e9);
+
             if (eventWaitDurationNanos > 0) {
                 waitingForEvent = true;
                 waitingEventName = event.name;
@@ -446,6 +571,8 @@ headingError = wrap(targetHeading - currentHeading);
             }
         }
     }
+
+
 
     private PathPoint findLookahead(Phase phase) {
         double limit = Math.min(

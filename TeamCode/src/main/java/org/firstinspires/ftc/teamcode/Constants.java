@@ -127,7 +127,7 @@ public class Constants {
             public static double SETTLE_SECONDS = 0.20;
             public static double VELOCITY_FILTER_SECONDS = 0.06;
             public static double TIMEOUT_SECONDS = 30.0;
-            public static double SHOOT_EVENT_WAIT_SECONDS = 1.0;
+            public static double SHOOT_EVENT_WAIT_SECONDS = 5.0;
         }
     }
 

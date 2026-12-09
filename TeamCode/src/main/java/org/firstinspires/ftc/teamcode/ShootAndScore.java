@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.Subsystems.Drive.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Peripherals;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
+import org.firstinspires.ftc.teamcode.Subsystems.Superstructure;
 
 @Autonomous
 public class ShootAndScore extends LinearOpMode {
@@ -25,11 +26,16 @@ public class ShootAndScore extends LinearOpMode {
         Peripherals peripherals = new Peripherals("Peripherals");
         LimelightHelpers limelight = new LimelightHelpers("ll");
         Drive drive = new Drive("drive", new DriveIO("Drive"), peripherals, limelight);
+        Intake intake = new Intake("intake", new IntakeIO("Intake"));
+        Shooter shooter = new Shooter("shooter", new ShooterIO("Shooter"));
+        Superstructure superstructure = new Superstructure("System", false, intake, shooter);
         CommandScheduler scheduler = new CommandScheduler();
-        PurepursuitFollower path = new PurepursuitFollower("ShootAndScore.kqpath", drive);
+        PurepursuitFollower path = new PurepursuitFollower(
+                "ShootAndScore.kqpath", drive, superstructure);
 
         try {
             drive.init(hardwareMap);
+            superstructure.init(hardwareMap);
             boolean loaded = path.prepare();
             telemetry.setMsTransmissionInterval(100);
             while (opModeInInit()) {
@@ -50,6 +56,7 @@ public class ShootAndScore extends LinearOpMode {
             while (opModeIsActive()) {
                 drive.periodic();
                 scheduler.run();
+                superstructure.periodic();
 
                 long now = System.nanoTime();
                 if (now >= nextTelemetry) {

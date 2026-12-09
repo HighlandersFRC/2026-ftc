@@ -51,10 +51,10 @@ public class DriveIO extends SubsystemBase {
         x *= direction;
         y *= direction;
 
-        double frontLeft  = y + x + turnValue;
-        double backLeft   = y - x + turnValue;
-        double frontRight = y - x - turnValue;
-        double backRight  = y + x - turnValue;
+        double frontLeft  = -y - x + turnValue;
+        double backLeft   = -y + x + turnValue;
+        double frontRight = -y + x - turnValue;
+        double backRight  = -y - x - turnValue;
 
         double max = Math.max(
                 1.0,
