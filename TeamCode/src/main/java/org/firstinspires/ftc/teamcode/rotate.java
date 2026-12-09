@@ -22,20 +22,20 @@ public class rotate extends LinearOpMode {
 
             intake.setPower(0);
 
-            frontLeftMotor.setPower(0.5);
+            frontLeftMotor.setPower(0.55);
             frontRightMotor.setPower(-0.5);
             backLeftMotor.setPower(0.5);
             backRightMotor.setPower(0.5);
 
-            sleep(500);
-//
-//            frontLeftMotor.setPower(-0.5);
-//            frontRightMotor.setPower(-0.5);
-//            backLeftMotor.setPower(0.5);
-//            backRightMotor.setPower(-0.5);
-//
-//            sleep(700);
-//
+            sleep(5000);
+
+            frontLeftMotor.setPower(-0.5);
+            frontRightMotor.setPower(-0.5);
+            backLeftMotor.setPower(-0.5);
+            backRightMotor.setPower(-0.5);
+
+            sleep(700);
+
             frontLeftMotor.setPower(0);
             frontRightMotor.setPower(0);
             backLeftMotor.setPower(0);
@@ -45,3 +45,4 @@ public class rotate extends LinearOpMode {
         }
     }
 }
+
