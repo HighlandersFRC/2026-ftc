@@ -4,84 +4,103 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Constants;
+import org.firstinspires.ftc.teamcode.Tools.PID;
 import org.firstinspires.ftc.teamcode.Tools.SubsystemBase;
 
 public class ShooterIO extends SubsystemBase {
-    DcMotorEx catapultMasterMotor;
-    DcMotorEx catapultSlaveMotor;
+    private DcMotorEx master;
+    private DcMotorEx slave;
+
+    private final PID rpmPid = new PID(
+            Constants.Shooter.PID_KP,
+            Constants.Shooter.PID_KI,
+            Constants.Shooter.PID_KD);
+    private final ElapsedTime readyTimer = new ElapsedTime();
+
+    private double targetRPM;
+    private boolean ready = false;
+
     public ShooterIO(String name) {
         super(name);
     }
 
     public void init(HardwareMap hardwareMap) {
-        catapultMasterMotor = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.MASTER_CATAPULT_NAME);
-        catapultMasterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        catapultMasterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        catapultMasterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        master = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.MASTER_SHOOTER_NAME);
+        slave = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.SLAVE_SHOOTER_NAME);
 
+      
+        master.setDirection(DcMotorSimple.Direction.FORWARD);
+        slave.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        catapultMasterMotor = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.SLAVE_CATAPULT_NAME);
-        catapultSlaveMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        catapultSlaveMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        catapultSlaveMotor.setDirection(DcMotorSimple.Direction.REVERSE); // revesed from master
+        master.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        master.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        master.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        
+        slave.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        slave.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+      
+        targetRPM = Math.min(Constants.Shooter.SHOOTER_RPM, Constants.Shooter.MAX_RPM);
+        rpmPid.setSetPoint(targetRPM);
+        rpmPid.setMinOutput(-1.0);
+        rpmPid.setMaxOutput(1.0);
     }
 
-    public boolean validateCatapult(double position) {
-        boolean masterValidated = Constants.withinTolerance(catapultMasterMotor.getCurrentPosition(), position, Constants.Catapult.CATAPULT_TOLERANCE);
-        boolean slaveValidated =  Constants.withinTolerance(catapultSlaveMotor.getCurrentPosition(), position, Constants.Catapult.CATAPULT_TOLERANCE);
+    
+    public void shoot() {
+        double currentRPM = getRPM();
 
-        return masterValidated && slaveValidated;
+        rpmPid.setPID(Constants.Shooter.PID_KP,
+                Constants.Shooter.PID_KI,
+                Constants.Shooter.PID_KD);
+
+        double feedforward = Constants.Shooter.KS + Constants.Shooter.PID_KF * targetRPM;
+        double feedback = rpmPid.updatePID(currentRPM);
+
+        
+        setPower(Range.clip(feedforward + feedback, 0, 1));
+        updateReady(currentRPM);
     }
 
-    public void runCatapult(double targetPos) {
-        double current_master_pos = catapultMasterMotor.getCurrentPosition();
-        double master_result = Constants.Catapult.CATAPULT_TARGET_PID.calculate(current_master_pos, targetPos);
-
-        double current_slave_pos = catapultSlaveMotor.getCurrentPosition();
-        double slave_result = Constants.Catapult.CATAPULT_TARGET_PID.calculate(current_slave_pos, targetPos);
-
-        catapultMasterMotor.setPower(master_result);
-        catapultSlaveMotor.setPower(slave_result);
+   
+    public void setPowerPercent(double power) {
+        ready = false;
+        readyTimer.reset();
+        rpmPid.setSetPoint(targetRPM); 
+        setPower(Range.clip(power, 0, 1));
     }
 
-    public void holdCatapult(double targetPos, double holdPower) {
-        double masterError = targetPos - catapultMasterMotor.getCurrentPosition();
-        double slaveError = targetPos - catapultSlaveMotor.getCurrentPosition();
-
-        double masterPower = holdPower
-                + Constants.Catapult.CATAPULT_HOLD_KP * masterError;
-        double slavePower = holdPower
-                + Constants.Catapult.CATAPULT_HOLD_KP * slaveError;
-
-        catapultMasterMotor.setPower(clampMotorPower(masterPower));
-        catapultSlaveMotor.setPower(clampMotorPower(slavePower));
+    public void stop() {
+        setPowerPercent(0);
     }
 
-    private double clampMotorPower(double power) {
-        return Math.max(-1.0, Math.min(1.0, power));
+    public double getRPM() {
+       
+        double rpm = Math.abs(master.getVelocity()) * 60.0
+                / Constants.Physical.GOBUILDA_MOTOR_TICKS_PER_REV
+                / Constants.Shooter.MOTOR_TO_FLYWHEEL_GEAR_RATIO;
+        Constants.Shooter.CURRENT_RPM = rpm; // dashboard telemetry
+        return rpm;
     }
 
-    public void runMotors(double power) {
-        catapultMasterMotor.setPower(power);
-        catapultSlaveMotor.setPower(power);
+    public boolean isReady() { return ready; }
+    public double getTargetRPM() { return targetRPM; }
+
+    private void setPower(double power) {
+        master.setPower(power);
+        slave.setPower(power);
     }
 
-    public double[] motorCurrent() {
-        return new double[]{catapultMasterMotor.getCurrent(CurrentUnit.AMPS), catapultSlaveMotor.getCurrent(CurrentUnit.AMPS)};
+    private void updateReady(double currentRPM) {
+        boolean inTolerance = Math.abs(currentRPM - targetRPM) <= Constants.Shooter.RPM_TOLERANCE;
+        if (!inTolerance) {
+            readyTimer.reset();
+        }
+        ready = inTolerance && readyTimer.seconds() >= Constants.Shooter.READY_TIME_S;
     }
-
-
-    public double getMasterPos() {
-        return catapultMasterMotor.getCurrentPosition();
-    }
-
-    public double getSlavePos() {
-        return catapultSlaveMotor.getCurrentPosition();
-    }
-
-    @Override
-    public void periodic() {super.periodic();}
 }

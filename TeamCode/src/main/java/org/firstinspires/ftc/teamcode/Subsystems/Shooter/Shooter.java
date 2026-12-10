@@ -6,59 +6,54 @@ import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Tools.SubsystemBase;
 
 public class Shooter extends SubsystemBase {
-
-    ShooterIO io;
+    private final ShooterIO io;
     private ShooterState wantedState = ShooterState.IDLE;
     private ShooterState systemState = ShooterState.IDLE;
-    private boolean downPositionReached = false;
-    private boolean upPositionReached = false;
-    public Shooter(String name, ShooterIO shooterIO) {
+
+    public Shooter(String name, ShooterIO io) {
         super(name);
-        io = shooterIO;
+        this.io = io;
+    }
+
+    public void init(HardwareMap hardwareMap) {
+        io.init(hardwareMap);
     }
 
     public void setWantedState(ShooterState state) {
         wantedState = state;
     }
 
-    public void init(HardwareMap hardwareMap) {
-     io.init(hardwareMap);
-    }
-
-
     @Override
     public void periodic() {
         systemState = wantedState;
-
         switch (systemState) {
+            case SHOOT:
+                io.shoot();
+                break;
+            case MANUAL:
+                io.setPowerPercent(Constants.Shooter.MANUAL_POWER);
+                break;
             case IDLE:
             case DEFAULT:
-                upPositionReached = false;
-                if (!downPositionReached) {
-                    io.runMotors(1.0);
-                    downPositionReached = io.validateCatapult(Constants.Catapult.CATAPULT_MOTOR_DOWN);
-                }
-                if (downPositionReached) {
-                    io.holdCatapult(
-                            Constants.Catapult.CATAPULT_MOTOR_DOWN,
-                            Constants.Catapult.CATAPULT_HOLD_POWER
-                    );
-                }
-                break;
-            case SHOOT:
-                downPositionReached = false;
-                if (!upPositionReached) {
-                    io.runMotors(-1.0);
-                    upPositionReached = io.validateCatapult(Constants.Catapult.CATAPULT_MOTOR_UP);
-                }
-                if (upPositionReached) {
-                    io.holdCatapult(
-                            Constants.Catapult.CATAPULT_MOTOR_UP,
-                            -Constants.Catapult.CATAPULT_HOLD_POWER
-                    );
-                }
+            default:
+                io.stop();
                 break;
         }
+    }
 
+    public boolean isReady() {
+        return io.isReady();
+    }
+
+    public double getTargetRPM() {
+        return io.getTargetRPM();
+    }
+
+    public double getRPM() {
+        return io.getRPM();
+    }
+
+    public ShooterState getSystemState() {
+        return systemState;
     }
 }

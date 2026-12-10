@@ -36,10 +36,10 @@ public class Intake extends SubsystemBase {
                 io.setPowerPercent(0.0);
                 break;
             case INTAKE:
-                io.setPowerPercent(-1.0);
+                io.setPowerPercent(1.0);
                 break;
             case OUTTAKE:
-                io.setPowerPercent(1.0);
+                io.setPowerPercent(-1.0);
                 break;
         }
     }

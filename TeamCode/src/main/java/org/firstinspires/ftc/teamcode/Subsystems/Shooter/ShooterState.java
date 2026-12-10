@@ -4,4 +4,5 @@ public enum ShooterState {
     DEFAULT,
     IDLE,
     SHOOT,
+    MANUAL
 }
