@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
@@ -52,7 +51,6 @@ public class Constants {
     }
 
 
-    @Config
     public static class Physical {
        public static final double TOP_SPEED = 1.0;
        public static final double MAX_ANGULAR_SPEED = -1.0;
@@ -83,7 +81,8 @@ public class Constants {
     public static class Drive {
         public static final double DISTANCE_TOLERANCE = 0.01;
         public static final double ANGLE_TOLERANCE = 0.1;
-        public static final int LIMELIGHT_OBJECT_DETECTION_PIPELINE = 1;
+        public static final double MAX_TURN = 0.45;
+        public static final double MIN_TURN = 0.08;
 
         public static final String[] OBJECTS = {
             "Red", // Red Nectar
@@ -95,9 +94,9 @@ public class Constants {
             public static final PID xController = new PID(5, 0, 0); // Tune
             public static final PID yController = new PID(5, 0, 0); // Tune
             public static final PID headingController = new PID(1, 0, 0); // Tune
+            public static final PID THETA_PID_LIMELIGHT = new PID(0.04, 0.0, 0.01);
         }
 
-        @Config
         public static class PurePursuit {
             public static boolean RESET_ODOMETRY_ON_START = true; // Just to get the Mouse Sensor on the same page as the path
 
@@ -128,6 +127,8 @@ public class Constants {
             public static double VELOCITY_FILTER_SECONDS = 0.06;
             public static double TIMEOUT_SECONDS = 30.0;
             public static double SHOOT_EVENT_WAIT_SECONDS = 5.0;
+            public static final long INTAKE_DURATION_NANOS = 3_000_000_000L;
+            public static final long DEFAULT_DELAY_NANOS = 400_000_000L;
         }
     }
 

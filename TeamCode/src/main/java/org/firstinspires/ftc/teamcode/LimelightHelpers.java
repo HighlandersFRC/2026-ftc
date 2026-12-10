@@ -10,8 +10,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.Tools.SubsystemBase;
 
 public class LimelightHelpers extends SubsystemBase {
-    Limelight3A limelightTagDetection;
-    Limelight3A limelightObjectDetection;
+    public Limelight3A limelightTagDetection;
     public LimelightHelpers(String name) {
         super(name);
     }
@@ -19,10 +18,6 @@ public class LimelightHelpers extends SubsystemBase {
     public void init(HardwareMap hardwareMap) {
         limelightTagDetection = hardwareMap.get(Limelight3A.class, Constants.InitInfo.Shooter.LIMELIGHT_NAME_TAG_DETECTION);
         limelightTagDetection.start();
-
-        limelightObjectDetection = hardwareMap.get(Limelight3A.class, Constants.InitInfo.Drive.LIMELIGHT_NAME_OBJECT_DETECTION);
-        limelightObjectDetection.start();
-        limelightObjectDetection.pipelineSwitch(Constants.Drive.LIMELIGHT_OBJECT_DETECTION_PIPELINE);
     }
 
 
@@ -62,13 +57,5 @@ public class LimelightHelpers extends SubsystemBase {
         return getResult(limelightTagDetection).getTx();
     }
 
-    // Object Detection
-
-    public double getPollenTy() {
-        return getResult(limelightObjectDetection).getTy();
-    }
-    public double getPollenTx(){
-        return getResult(limelightObjectDetection).getTx();
-    }
 
 }

@@ -1,27 +1,29 @@
 package org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Tools.SubsystemBase;
 
 public class ShooterIO extends SubsystemBase {
-    DcMotor catapultMasterMotor;
-    DcMotor catapultSlaveMotor;
+    DcMotorEx catapultMasterMotor;
+    DcMotorEx catapultSlaveMotor;
     public ShooterIO(String name) {
         super(name);
     }
 
     public void init(HardwareMap hardwareMap) {
-        catapultMasterMotor = hardwareMap.dcMotor.get(Constants.InitInfo.Shooter.MASTER_CATAPULT_NAME);
+        catapultMasterMotor = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.MASTER_CATAPULT_NAME);
         catapultMasterMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         catapultMasterMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         catapultMasterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
 
-        catapultSlaveMotor = hardwareMap.dcMotor.get(Constants.InitInfo.Shooter.SLAVE_CATAPULT_NAME);
+        catapultMasterMotor = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.SLAVE_CATAPULT_NAME);
         catapultSlaveMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         catapultSlaveMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         catapultSlaveMotor.setDirection(DcMotorSimple.Direction.REVERSE); // revesed from master
@@ -65,6 +67,10 @@ public class ShooterIO extends SubsystemBase {
     public void runMotors(double power) {
         catapultMasterMotor.setPower(power);
         catapultSlaveMotor.setPower(power);
+    }
+
+    public double[] motorCurrent() {
+        return new double[]{catapultMasterMotor.getCurrent(CurrentUnit.AMPS), catapultSlaveMotor.getCurrent(CurrentUnit.AMPS)};
     }
 
 

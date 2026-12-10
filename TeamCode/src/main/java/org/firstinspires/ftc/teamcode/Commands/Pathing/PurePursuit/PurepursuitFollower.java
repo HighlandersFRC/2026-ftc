@@ -17,9 +17,11 @@ import org.json.JSONObject;
 
 import static org.firstinspires.ftc.teamcode.Commands.Pathing.Follower.KD_X;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.CURVE_SLOWDOWN_M;
+import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.DEFAULT_DELAY_NANOS;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.HEADING_PAUSE_RAD;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.HEADING_SLOW_RAD;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.HEADING_TOLERANCE_RAD;
+import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.INTAKE_DURATION_NANOS;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.KD_HEADING;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.KD_Y;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.KP_HEADING;
@@ -51,20 +53,11 @@ import java.util.Map;
 public class PurepursuitFollower implements Command {
     private boolean pathPaused = false;
     private int intakeShootStage = 0;
-// 0 = inactive, 1 = intake, 2 = shoot, 3 = default
-
     private long intakeShootStageStartedNanos = 0;
     private long pathPauseStartedNanos = 0;
-
-    private static final long INTAKE_DURATION_NANOS = 3_000_000_000L;
-    private static final long DEFAULT_DELAY_NANOS = 400_000_000L;
     private static final double POSE_X_SIGN = -1.0;
     private static final double POSE_Y_SIGN = 1.0;
     private static final double HEADING_SIGN = -1.0;
-
-    private static final double PATH_X_SIGN = 1.0;
-    private static final double PATH_Y_SIGN = 1.0;
-    private static final double PATH_HEADING_SIGN = 1.0;
     private static final double EPS = 1e-9;
     private static final double SAME_POSITION_M = 1e-6;
     

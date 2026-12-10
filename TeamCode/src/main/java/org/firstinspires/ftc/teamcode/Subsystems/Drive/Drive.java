@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode.Subsystems.Drive;
 
+import static org.firstinspires.ftc.teamcode.Constants.Drive.DrivePID.THETA_PID_LIMELIGHT;
+import static org.firstinspires.ftc.teamcode.Constants.Drive.MAX_TURN;
+import static org.firstinspires.ftc.teamcode.Constants.Drive.MIN_TURN;
+
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -17,6 +22,8 @@ public class Drive extends SubsystemBase {
 
     private DriveState wantedState = DriveState.DEFAULT;
     private DriveState systemState = DriveState.DEFAULT;
+
+    private static double LAST_TX = 0;
 
 
     public Drive(String name, DriveIO driveIO, Peripherals peripherals, LimelightHelpers limelight) {
@@ -46,11 +53,45 @@ public class Drive extends SubsystemBase {
         double rotation = oiRX * Constants.Physical.MAX_ANGULAR_SPEED;
 
         if (systemState == DriveState.ALIGNING) {
-            autoAlign(isRed);
+            autoAim();
             return;
         } 
 
         io.setMotors(translation, rotation, Math.toRadians(peripherals.getYaw()));
+    }
+
+
+    public void autoAim() {
+        LimelightHelpers limelight = new LimelightHelpers("Limelight");
+        LLResult result = limelight.getResult(limelight.limelightTagDetection);
+
+        if (result != null && result.isValid()) {
+
+            double tx = limelight.getTx();
+
+            double smoothTx = 0.3 * LAST_TX + 0.7 * tx;
+            LAST_TX = smoothTx;
+
+            double turnPower = THETA_PID_LIMELIGHT.updatePID(smoothTx);
+
+            if (turnPower != 0 && Math.abs(turnPower) < MIN_TURN) {
+                turnPower = Math.signum(turnPower) * MIN_TURN;
+            }
+
+            turnPower = Math.max(-MAX_TURN, Math.min(MAX_TURN, turnPower));
+
+            io.setMotors(
+                    new Vector(0, 0),
+                    turnPower,
+                    Math.toRadians(peripherals.getYaw())
+            );
+        } else {
+            io.setMotors(
+                    new Vector(0, 0),
+                    0,
+                    Math.toRadians(peripherals.getYaw())
+            );
+        }
     }
 
     private void autoTarget(Pose2D targetPose) {
@@ -88,6 +129,7 @@ public class Drive extends SubsystemBase {
 
         return Constants.validatePoseWithinTolerance(targetPose, currentPose, Constants.Drive.DISTANCE_TOLERANCE, Constants.Drive.ANGLE_TOLERANCE);
     }
+
 
     private void updateOdometry() {
         peripherals.updateMouse();

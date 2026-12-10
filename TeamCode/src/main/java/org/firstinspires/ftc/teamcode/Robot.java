@@ -64,6 +64,9 @@ public class Robot extends LinearOpMode {
             TelemetryPacket packet = new TelemetryPacket();
             packet.put("Shooter/MASTER_POS", shooterIO.getMasterPos());
             packet.put("Shooter/SLAVE_POS", shooterIO.getSlavePos());
+
+            packet.put("Shooter/MASTER_CURRENT", shooterIO.motorCurrent()[0]);
+            packet.put("Shooter/SLAVE_CURRENT", shooterIO.motorCurrent()[1]);
             FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
         }
