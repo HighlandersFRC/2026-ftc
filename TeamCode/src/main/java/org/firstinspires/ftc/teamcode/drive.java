@@ -32,23 +32,26 @@ public class drive extends LinearOpMode{
 
         while (opModeIsActive()){
 
-            if (gamepad1.right_bumper){
+            if (gamepad2.right_bumper){
                 intake.setPower(1);
                 feeder.setPower(-1);
-            } else if (gamepad1.right_trigger > 0){
+            } else if (gamepad2.right_trigger > 0){
                 intake.setPower(-1);
                 feeder.setPower(1);
             } else {
                 intake.setPower(0);
-//                feeder.setPower(1);
-//                sleep(10);
+                feeder.setPower(0);
+            }
+            if (gamepad2.a){
+                feeder.setPower(1);
+                sleep(10);
                 feeder.setPower(0);
             }
 
-            if (gamepad1.left_bumper){
+            if (gamepad2.left_bumper){
                 lShooter.setPower(0.95);
                 rShooter.setPower(-0.95);
-            } else if (gamepad1.left_trigger > 0){
+            } else if (gamepad2.left_trigger > 0){
                 lShooter.setPower(-1);
                 rShooter.setPower(1);
             } else {
