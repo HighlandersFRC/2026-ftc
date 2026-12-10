@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -18,27 +19,27 @@ public class LeaveAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        Peripherals peripherals = new Peripherals("Peripherals");
-        Limelight limelight = new Limelight("ll");
-        Drive drive = new Drive("drive", peripherals, limelight);
-        CommandScheduler scheduler = new CommandScheduler();
+        DcMotor frontLeftMotor = hardwareMap.dcMotor.get("left_front");
+        DcMotor frontRightMotor = hardwareMap.dcMotor.get("right_front");
+        DcMotor backLeftMotor = hardwareMap.dcMotor.get("left_back");
+        DcMotor backRightMotor = hardwareMap.dcMotor.get("right_back");
+        DcMotor intake = hardwareMap.dcMotor.get("intake_motor");
+        waitForStart();
+        while (opModeIsActive()){
 
-        drive.init(hardwareMap);
+            frontLeftMotor.setPower(0.5);
+            frontRightMotor.setPower(-0.5);
+            backLeftMotor.setPower(0.5);
+            backRightMotor.setPower(0.5);
 
-        scheduler.schedule(new CommandDrive(drive, peripherals, 1, 0, 0));
+            sleep(500);
 
-        while (opModeIsActive()) {
-            peripherals.updateMouse();
-            scheduler.run();
+            frontLeftMotor.setPower(0);
+            frontRightMotor.setPower(0);
+            backLeftMotor.setPower(0);
+            backRightMotor.setPower(0);
+            break;
 
-            peripherals.periodic();
-            drive.periodic();
-
-            TelemetryPacket packet = new TelemetryPacket();
-            packet.put("Pose x", peripherals.getPose().getX(DistanceUnit.METER));
-            packet.put("Pose y", peripherals.getPose().getY(DistanceUnit.METER));
-            packet.put("Pose heading", peripherals.getPose().getHeading(AngleUnit.RADIANS));
-            FtcDashboard.getInstance().sendTelemetryPacket(packet);
         }
     }
 }
