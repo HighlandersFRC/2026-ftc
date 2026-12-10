@@ -9,6 +9,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.DriveIO;
+import org.firstinspires.ftc.teamcode.Subsystems.Indexer.Indexer;
+import org.firstinspires.ftc.teamcode.Subsystems.Indexer.IndexerIO;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.IntakeIO;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.ShooterIO;
 import org.firstinspires.ftc.teamcode.Tools.CommandScheduler;
@@ -28,7 +30,8 @@ public class TestPathing extends LinearOpMode {
         Drive drive = new Drive("drive", new DriveIO("Drive"), peripherals, limelight);
         Intake intake = new Intake("intake", new IntakeIO("Intake"));
         Shooter shooter = new Shooter("shooter", new ShooterIO("Shooter"));
-        Superstructure superstructure = new Superstructure("System", false, intake, shooter);
+        Indexer indexer = new Indexer("indexer", new IndexerIO("Indexer"));
+        Superstructure superstructure = new Superstructure("System", false, intake, shooter, indexer);
         CommandScheduler scheduler = new CommandScheduler();
         PurepursuitFollower path = new PurepursuitFollower(
                 "ShootAndScore.kqpath", drive, superstructure);

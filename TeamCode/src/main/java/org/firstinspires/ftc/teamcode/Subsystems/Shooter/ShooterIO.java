@@ -10,8 +10,8 @@ import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Tools.SubsystemBase;
 
 public class ShooterIO extends SubsystemBase {
-    DcMotorEx catapultMasterMotor;
-    DcMotorEx catapultSlaveMotor;
+    private DcMotorEx catapultMasterMotor;
+    private DcMotorEx catapultSlaveMotor;
     public ShooterIO(String name) {
         super(name);
     }
@@ -23,7 +23,7 @@ public class ShooterIO extends SubsystemBase {
         catapultMasterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
 
 
-        catapultMasterMotor = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.SLAVE_CATAPULT_NAME);
+        catapultSlaveMotor = hardwareMap.get(DcMotorEx.class, Constants.InitInfo.Shooter.SLAVE_CATAPULT_NAME);
         catapultSlaveMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         catapultSlaveMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         catapultSlaveMotor.setDirection(DcMotorSimple.Direction.REVERSE); // revesed from master

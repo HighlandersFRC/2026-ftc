@@ -10,7 +10,7 @@ public class Shooter extends SubsystemBase {
     ShooterIO io;
     private ShooterState wantedState = ShooterState.IDLE;
     private ShooterState systemState = ShooterState.IDLE;
-    private boolean downPositionReached = false;
+    public boolean downPositionReached = false;
     private boolean upPositionReached = false;
     public Shooter(String name, ShooterIO shooterIO) {
         super(name);
@@ -33,17 +33,7 @@ public class Shooter extends SubsystemBase {
         switch (systemState) {
             case IDLE:
             case DEFAULT:
-                upPositionReached = false;
-                if (!downPositionReached) {
-                    io.runMotors(1.0);
-                    downPositionReached = io.validateCatapult(Constants.Catapult.CATAPULT_MOTOR_DOWN);
-                }
-                if (downPositionReached) {
-                    io.holdCatapult(
-                            Constants.Catapult.CATAPULT_MOTOR_DOWN,
-                            Constants.Catapult.CATAPULT_HOLD_POWER
-                    );
-                }
+                io.runMotors(0.0);
                 break;
             case SHOOT:
                 downPositionReached = false;
@@ -58,6 +48,33 @@ public class Shooter extends SubsystemBase {
                     );
                 }
                 break;
+            case LOAD:
+                upPositionReached = false;
+
+                if (!downPositionReached) {
+
+                    double currentPosition = io.getMasterPos();
+
+                    double target = Constants.Catapult.CATAPULT_MOTOR_DOWN;
+
+                    double error = Math.abs(target - currentPosition);
+
+                    double power = error > 10 ? 0.75 : 0.15;
+
+                    io.runMotors(power);
+
+                    downPositionReached = io.validateCatapult(
+                            target
+                    );
+                }
+
+                if (downPositionReached) {
+                    io.holdCatapult(
+                            Constants.Catapult.CATAPULT_MOTOR_DOWN,
+                            Constants.Catapult.CATAPULT_HOLD_KP
+                    );
+                }
+break;
         }
 
     }

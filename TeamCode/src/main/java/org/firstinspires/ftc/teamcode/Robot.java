@@ -10,6 +10,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.DriveIO;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Peripherals;
+import org.firstinspires.ftc.teamcode.Subsystems.Indexer.Indexer;
+import org.firstinspires.ftc.teamcode.Subsystems.Indexer.IndexerIO;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.IntakeIO;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
@@ -31,7 +33,10 @@ public class Robot extends LinearOpMode {
 
         ShooterIO shooterIO = new ShooterIO("Shooter");
         Shooter shooter = new Shooter("shooter", shooterIO);
-        Superstructure superstructure = new Superstructure("System", false, intake, shooter);
+
+        IndexerIO indexerIO = new IndexerIO("Indexer");
+        Indexer indexer = new Indexer("indexer", indexerIO);
+        Superstructure superstructure = new Superstructure("System", false, intake, shooter, indexer);
         superstructure.init(hardwareMap);
         drive.init(hardwareMap);
 
@@ -40,7 +45,6 @@ public class Robot extends LinearOpMode {
         boolean optionsWasPressed = false;
 
         while(opModeIsActive()) {
-            // Pick one superstructure state each loop, with shooting taking priority over intake.
             if (gamepad1.right_bumper) {
                 superstructure.setWantedState(Superstate.MANUAL_SHOOT);
             } else if (gamepad1.right_trigger > 0) {
@@ -67,6 +71,7 @@ public class Robot extends LinearOpMode {
 
             packet.put("Shooter/MASTER_CURRENT", shooterIO.motorCurrent()[0]);
             packet.put("Shooter/SLAVE_CURRENT", shooterIO.motorCurrent()[1]);
+            packet.put("Shooter/downPositionReached", shooter.downPositionReached);
             FtcDashboard.getInstance().sendTelemetryPacket(packet);
 
         }

@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Tools.SubsystemBase;
 
 public class IntakeIO extends SubsystemBase {
-    DcMotor intakeMotor;
+    private DcMotor intakeMotor;
     public IntakeIO(String name) {
         super(name);
     }
@@ -16,7 +16,7 @@ public class IntakeIO extends SubsystemBase {
         intakeMotor = hardwareMap.dcMotor.get(Constants.InitInfo.Intake.INTAKE_NAME);
     }
 
-    public void setPowerPercent(double percent) {
+    public void runIntake(double percent) {
         intakeMotor.setPower(percent);
     }
 

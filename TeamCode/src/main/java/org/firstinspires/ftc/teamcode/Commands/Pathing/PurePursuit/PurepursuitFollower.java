@@ -475,8 +475,6 @@ headingError = wrap(targetHeading - currentHeading);
                 if (now - intakeShootStageStartedNanos
                         >= (long) (SHOOT_EVENT_WAIT_SECONDS * 1e9)) {
 
-                    superstructure.setWantedState(Superstate.DEFAULT);
-
                     intakeShootStage = 3;
                     intakeShootStageStartedNanos = now;
                 }
@@ -490,6 +488,8 @@ headingError = wrap(targetHeading - currentHeading);
 
                     // Resume path timing only after DEFAULT is entered.
                     startNanos += now - pathPauseStartedNanos;
+
+                    superstructure.setWantedState(Superstate.DEFAULT);
 
                     pathPaused = false;
                     intakeShootStage = 0;

@@ -23,7 +23,7 @@ public class Constants {
         public static class Shooter {
             public static final String MASTER_CATAPULT_NAME = "catapult_master";
             public static final String SLAVE_CATAPULT_NAME = "catapult_slave";
-            public static final String HOOD_NAME = "hood_servo";
+            public static final String INDEXER_SERVO = "indexer";
             public static final String LIMELIGHT_NAME_TAG_DETECTION = "limelight";
         }
         public static class Intake {
@@ -62,13 +62,17 @@ public class Constants {
     }
 
     public static class Catapult {
-        public static final double CATAPULT_MOTOR_DOWN = 180.0;
-        public static final double CATAPULT_MOTOR_UP = 20.0; // Tune
-        public static final double CATAPULT_TOLERANCE = 10.0;
+        public static final double CATAPULT_MOTOR_DOWN = 200.0;
+        public static final double CATAPULT_MOTOR_UP = 20.0;
+        public static final double CATAPULT_TOLERANCE = 1.0;
         public static final double CATAPULT_HOLD_KP = 0.01;
         public static final double CATAPULT_HOLD_POWER = 0.08;
 
         public static final PID CATAPULT_TARGET_PID = new PID(0.01, 0.0, 0.005);
+
+        // Indexer because it relates to this
+        public static final double INDEXER_LOAD_POSITION = 0.5; // Tune
+        public static final double INDEXER_HOLD_POSITION = 0.0; // Tune
     }
 
     public static class Intake {
@@ -91,9 +95,9 @@ public class Constants {
         };
 
         public static class DrivePID {
-            public static final PID xController = new PID(5, 0, 0); // Tune
-            public static final PID yController = new PID(5, 0, 0); // Tune
-            public static final PID headingController = new PID(1, 0, 0); // Tune
+            public static final PID xController = new PID(5, 0, 0);
+            public static final PID yController = new PID(5, 0, 0);
+            public static final PID headingController = new PID(1, 0, 0);
             public static final PID THETA_PID_LIMELIGHT = new PID(0.04, 0.0, 0.01);
         }
 
@@ -127,8 +131,8 @@ public class Constants {
             public static double VELOCITY_FILTER_SECONDS = 0.06;
             public static double TIMEOUT_SECONDS = 30.0;
             public static double SHOOT_EVENT_WAIT_SECONDS = 5.0;
-            public static final long INTAKE_DURATION_NANOS = 3_000_000_000L;
-            public static final long DEFAULT_DELAY_NANOS = 400_000_000L;
+            public static final long INTAKE_DURATION_NANOS = 1_000_000_000L;
+            public static final long DEFAULT_DELAY_NANOS = 2_000_000L;
         }
     }
 
