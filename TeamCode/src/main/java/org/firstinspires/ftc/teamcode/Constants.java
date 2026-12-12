@@ -71,7 +71,7 @@ public class Constants {
         public static final PID CATAPULT_TARGET_PID = new PID(0.01, 0.0, 0.005);
 
         // Indexer because it relates to this
-        public static final double INDEXER_LOAD_POSITION = 0.5; // Tune
+        public static final double INDEXER_LOAD_POSITION = 0.2; // Tune
         public static final double INDEXER_HOLD_POSITION = 0.0; // Tune
     }
 

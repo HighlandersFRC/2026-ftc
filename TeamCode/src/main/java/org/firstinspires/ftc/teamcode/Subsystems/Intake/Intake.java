@@ -36,7 +36,7 @@ public class Intake extends SubsystemBase {
                 io.runIntake(Constants.Intake.DEFAULT_SPEED);
                 break;
             case INTAKE:
-                io.runIntake(Constants.Intake.INTAKE_SPEED);
+                io.runIntake(-Constants.Intake.INTAKE_SPEED);
                 break;
             case OUTTAKE:
                 io.runIntake(Constants.Intake.OUTTAKE_SPEED);

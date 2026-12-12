@@ -31,13 +31,13 @@ public class Indexer extends SubsystemBase {
         switch (systemState) {
             case IDLE:
             case DEFAULT:
-                // Not needed but just in case for future
+                position = 0.2;
                 break;
             case HOLD:
-                position = Constants.Catapult.INDEXER_HOLD_POSITION;
+                position = 0.2;
                 break;
             case LOAD:
-                position = Constants.Catapult.INDEXER_LOAD_POSITION;
+                position = 0.0;
                 break;
         }
         io.runServo(position);
