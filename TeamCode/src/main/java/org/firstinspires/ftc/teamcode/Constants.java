@@ -62,7 +62,7 @@ public class Constants {
     }
 
     public static class Catapult {
-        public static final double CATAPULT_MOTOR_DOWN = 200.0;
+        public static final double CATAPULT_MOTOR_DOWN = 1000.0;
         public static final double CATAPULT_MOTOR_UP = 20.0;
         public static final double CATAPULT_TOLERANCE = 1.0;
         public static final double CATAPULT_HOLD_KP = 0.01;

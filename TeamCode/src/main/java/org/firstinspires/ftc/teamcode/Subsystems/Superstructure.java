@@ -23,7 +23,7 @@ public class Superstructure extends SubsystemBase {
     private boolean isRed;
 
     // Shooter load delay
-    private static final long SHOOTER_LOAD_DELAY = 3_000_000_000L;
+    private static final long SHOOTER_LOAD_DELAY = 1_750_000_000L;
 
     private long shooterLoadStartTime = 0;
     private boolean shooterDelayStarted = false;
