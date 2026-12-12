@@ -85,7 +85,7 @@ public class Superstructure extends SubsystemBase {
 
             case SHOOT:
 
-                intake.setWantedState(IntakeState.DEFAULT);
+                intake.setWantedState(IntakeState.INTAKE_HOLD);
 
                 // Start timer when SHOOT is first scheduled
                 if (!shooterDelayStarted) {

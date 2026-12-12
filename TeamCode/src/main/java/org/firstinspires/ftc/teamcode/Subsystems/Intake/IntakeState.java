@@ -4,5 +4,6 @@ public enum IntakeState {
     DEFAULT,
     IDLE,
     INTAKE,
-    OUTTAKE
+    OUTTAKE,
+    INTAKE_HOLD
 }

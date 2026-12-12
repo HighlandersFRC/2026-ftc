@@ -41,6 +41,9 @@ public class Intake extends SubsystemBase {
             case OUTTAKE:
                 io.runIntake(Constants.Intake.OUTTAKE_SPEED);
                 break;
+            case INTAKE_HOLD:
+                io.runIntake(-30.0);
+                break;
         }
     }
 }
