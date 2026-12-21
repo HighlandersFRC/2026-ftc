@@ -23,6 +23,8 @@ public class drive extends LinearOpMode{
         DcMotor rShooter = hardwareMap.dcMotor.get("right_shooter");
         mouse = hardwareMap.get(SparkFunOTOS.class, "mouse");
 
+        lShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         mouse.initialize();
         mouse.setAngularUnit(AngleUnit.DEGREES);
 
@@ -31,29 +33,30 @@ public class drive extends LinearOpMode{
         if(isStopRequested()) return;
 
         while (opModeIsActive()){
-
-            if (gamepad2.right_bumper){
+            lShooter.getCurrentPosition();
+            if (gamepad1.left_bumper){
                 intake.setPower(1);
-                feeder.setPower(-1);
-            } else if (gamepad2.right_trigger > 0){
+                feeder.setPower(-0.3);
+            } else if (gamepad1.left_trigger > 0){
                 intake.setPower(-1);
-                feeder.setPower(1);
+                feeder.setPower(0.3);
             } else {
                 intake.setPower(0);
                 feeder.setPower(0);
             }
-            if (gamepad2.a){
+            if (gamepad1.a){
                 feeder.setPower(1);
                 sleep(10);
                 feeder.setPower(0);
             }
 
-            if (gamepad2.left_bumper){
-                lShooter.setPower(0.95);
-                rShooter.setPower(-0.95);
-            } else if (gamepad2.left_trigger > 0){
-                lShooter.setPower(-1);
-                rShooter.setPower(1);
+            if (gamepad1.right_bumper){
+                lShooter.setPower(-0.85);
+                rShooter.setPower(0.85);
+                feeder.setPower(-0.3);
+            } else if (gamepad1.right_trigger > 0){
+                lShooter.setPower(0.85);
+                rShooter.setPower(-0.85);
             } else {
                 lShooter.setPower(0);
                 rShooter.setPower(0);
