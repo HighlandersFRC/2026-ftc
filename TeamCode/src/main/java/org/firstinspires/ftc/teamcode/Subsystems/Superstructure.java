@@ -47,6 +47,11 @@ public class Superstructure extends SubsystemBase {
         return systemState;
     }
 
+    public boolean isAutoShotRunning() {
+        return wantedState == Superstate.AUTO_LOAD || wantedState == Superstate.AUTO_FIRE
+                || systemState == Superstate.AUTO_LOAD || systemState == Superstate.AUTO_FIRE;
+    }
+
     public void updateTeleopControls(boolean shootPressed, boolean intakePressed, boolean manualShootPressed, boolean outtakePressed) {
         boolean shootTapped = shootPressed && !shootWasPressed;
         shootWasPressed = shootPressed;
@@ -75,10 +80,14 @@ public class Superstructure extends SubsystemBase {
         long now = System.nanoTime();
         double elapsedSeconds = (now - stateStartedNanos) * 1e-9;
 
-        // FIRE is a one-shot state. After its timed UP stroke, return to DEFAULT.
-        if (systemState == Superstate.FIRE && wantedState == Superstate.FIRE
-                && elapsedSeconds >= Constants.Catapult.CATAPULT_FIRE_SECONDS) {
-            setWantedState(Superstate.DEFAULT);
+        if (systemState == wantedState) {
+            if (systemState == Superstate.AUTO_LOAD
+                    && elapsedSeconds >= Constants.Catapult.INTAKE_SHOOT_LOAD_SECONDS) {
+                setWantedState(Superstate.AUTO_FIRE);
+            } else if ((systemState == Superstate.FIRE || systemState == Superstate.AUTO_FIRE)
+                    && elapsedSeconds >= Constants.Catapult.CATAPULT_FIRE_SECONDS) {
+                setWantedState(Superstate.DEFAULT);
+            }
         }
 
         if (systemState != wantedState) {
@@ -121,6 +130,18 @@ public class Superstructure extends SubsystemBase {
 
             case FIRE:
                 intake.setWantedState(IntakeState.INTAKE_HOLD);
+                shooter.setWantedState(ShooterState.SHOOT);
+                indexer.setWantedState(IndexerState.LOAD);
+                break;
+
+            case AUTO_LOAD:
+                intake.setWantedState(IntakeState.DEFAULT);
+                shooter.setWantedState(ShooterState.LOAD);
+                indexer.setWantedState(IndexerState.LOAD);
+                break;
+
+            case AUTO_FIRE:
+                intake.setWantedState(IntakeState.DEFAULT);
                 shooter.setWantedState(ShooterState.SHOOT);
                 indexer.setWantedState(IndexerState.LOAD);
                 break;

@@ -30,9 +30,7 @@ public class ShootAndScore extends LinearOpMode {
         Drive drive = new Drive("drive", new DriveIO("Drive"), peripherals, limelight);
         Intake intake = new Intake("intake", new IntakeIO("Intake"));
         Shooter shooter = new Shooter("shooter", new ShooterIO("Shooter"));
-
-        IndexerIO indexerIO = new IndexerIO("Indexer");
-        Indexer indexer = new Indexer("indexer", indexerIO);
+        Indexer indexer = new Indexer("indexer", new IndexerIO("Indexer"));
         Superstructure superstructure = new Superstructure("System", false, intake, shooter, indexer);
         CommandScheduler scheduler = new CommandScheduler();
         PurepursuitFollower path = new PurepursuitFollower(

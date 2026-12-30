@@ -66,6 +66,7 @@ public class Constants {
         public static final double CATAPULT_LOAD_POWER = 0.75;
         public static final double CATAPULT_FIRE_POWER = -1.0;
         public static final double CATAPULT_LOAD_SECONDS = 1.75; // Autonomous only
+        public static final double INTAKE_SHOOT_LOAD_SECONDS = 2.5;
         public static final double CATAPULT_FIRE_SECONDS = 0.75;
 
         // Indexer because it relates to this
@@ -100,6 +101,7 @@ public class Constants {
         }
 
         public static class PurePursuit {
+            public static final long TIP_WAIT_TIME_SECONDS = 5;
             public static boolean RESET_ODOMETRY_ON_START = true; // Just to get the Mouse Sensor on the same page as the path
 
             public static double LOOKAHEAD_M = 0.20;
@@ -129,8 +131,6 @@ public class Constants {
             public static double VELOCITY_FILTER_SECONDS = 0.06;
             public static double TIMEOUT_SECONDS = 30.0;
             public static double SHOOT_EVENT_WAIT_SECONDS = 5.0;
-            public static final long INTAKE_DURATION_NANOS = 1_000_000_000L;
-            public static final long DEFAULT_DELAY_NANOS = 2_000_000L;
         }
     }
 

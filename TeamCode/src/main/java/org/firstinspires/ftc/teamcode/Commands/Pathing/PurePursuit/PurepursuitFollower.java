@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Commands.Pathing.PurePursuit;
 
 
+import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -17,11 +18,9 @@ import org.json.JSONObject;
 
 import static org.firstinspires.ftc.teamcode.Commands.Pathing.Follower.KD_X;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.CURVE_SLOWDOWN_M;
-import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.DEFAULT_DELAY_NANOS;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.HEADING_PAUSE_RAD;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.HEADING_SLOW_RAD;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.HEADING_TOLERANCE_RAD;
-import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.INTAKE_DURATION_NANOS;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.KD_HEADING;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.KD_Y;
 import static org.firstinspires.ftc.teamcode.Constants.Drive.PurePursuit.KP_HEADING;
@@ -52,8 +51,6 @@ import java.util.Map;
 
 public class PurepursuitFollower implements Command {
     private boolean pathPaused = false;
-    private int intakeShootStage = 0;
-    private long intakeShootStageStartedNanos = 0;
     private long pathPauseStartedNanos = 0;
     private static final double POSE_X_SIGN = -1.0;
     private static final double POSE_Y_SIGN = 1.0;
@@ -168,7 +165,8 @@ public class PurepursuitFollower implements Command {
         } catch (Exception e) {
             points = null;
             phases = null;
-            fail("Load error: " + e.getMessage());
+            RobotLog.ee("PurePursuit", e, "Path load failed");
+            fail("Load error: " + e);
             return false;
         }
     }
@@ -237,8 +235,6 @@ public class PurepursuitFollower implements Command {
             waitingForEvent = false;
             waitingEventName = null;
             pathPaused = false;
-            intakeShootStage = 0;
-            intakeShootStageStartedNanos = 0;
             pathPauseStartedNanos = 0;
             eventWaitStartedNanos = 0;
             eventWaitDurationNanos = 0;
@@ -253,7 +249,8 @@ public class PurepursuitFollower implements Command {
             previousNanos = startNanos = System.nanoTime();
             status = "Running";
         } catch (Exception e) {
-            fail("Start error: " + e.getMessage());
+            RobotLog.ee("PurePursuit", e, "Path start failed");
+            fail("Start error: " + e);
         }
     }
 
@@ -282,7 +279,21 @@ public class PurepursuitFollower implements Command {
                 dt = 0;
             }
 
+            if (pathPaused) {
+                if (superstructure.isAutoShotRunning()) {
+                    stopOutput();
+                    status = superstructure.getSystemState() == Superstate.AUTO_FIRE
+                            ? "Shooting" : "Loading";
+                    return;
+                }
 
+                // Resume path time only once the Superstructure finishes firing.
+                startNanos += now - pathPauseStartedNanos;
+                pathPaused = false;
+                havePreviousPose = false;
+                velocityX = velocityY = angularVelocity = 0;
+                dt = 0;
+            }
 
             double elapsed = (now - startNanos) / 1e9;
             validateSettings();
@@ -293,9 +304,7 @@ public class PurepursuitFollower implements Command {
             runDueEvents(elapsed, now);
             if (pathPaused) {
                 stopOutput();
-                status = intakeShootStage == 1 ? "Intaking"
-                        : intakeShootStage == 2 ? "Shooting"
-                          : "Returning to default";
+                status = "Loading";
                 return;
             }
             if (waitingForEvent) {
@@ -404,7 +413,8 @@ headingError = wrap(targetHeading - currentHeading);
             lastTurn = turn;
             sendRobotPower(powerX, powerY, turn, currentHeading);
         } catch (Exception e) {
-            fail("Execution error: " + e.getMessage());
+            RobotLog.ee("PurePursuit", e, "Path execution failed");
+            fail("Execution error: " + e);
         }
     }
 
@@ -454,55 +464,6 @@ headingError = wrap(targetHeading - currentHeading);
 
 
     private void runDueEvents(double elapsed, long now) {
-
-        // Handle an active intake -> shoot -> default sequence.
-        if (pathPaused) {
-
-            if (intakeShootStage == 1) {
-                if (now - intakeShootStageStartedNanos
-                        >= INTAKE_DURATION_NANOS) {
-
-                    superstructure.setWantedState(Superstate.SHOOT);
-
-                    intakeShootStage = 2;
-                    intakeShootStageStartedNanos = now;
-                }
-
-                return;
-            }
-
-            if (intakeShootStage == 2) {
-                if (now - intakeShootStageStartedNanos
-                        >= (long) (SHOOT_EVENT_WAIT_SECONDS * 1e9)) {
-
-                    intakeShootStage = 3;
-                    intakeShootStageStartedNanos = now;
-                }
-
-                return;
-            }
-
-            if (intakeShootStage == 3) {
-                if (now - intakeShootStageStartedNanos
-                        >= DEFAULT_DELAY_NANOS) {
-
-                    // Resume path timing only after DEFAULT is entered.
-                    startNanos += now - pathPauseStartedNanos;
-
-                    superstructure.setWantedState(Superstate.DEFAULT);
-
-                    pathPaused = false;
-                    intakeShootStage = 0;
-
-                    havePreviousPose = false;
-                    velocityX = velocityY = angularVelocity = 0;
-                    previousNanos = now;
-                }
-
-                return;
-            }
-        }
-
         while (nextEventIndex < events.size()
                 && events.get(nextEventIndex).time <= elapsed) {
 
@@ -515,23 +476,10 @@ headingError = wrap(targetHeading - currentHeading);
                 continue;
             }
 
-            // Custom intake -> shoot -> default event.
             if (eventName.equals("intakeshoot")) {
-
-                if (!finite(SHOOT_EVENT_WAIT_SECONDS)
-                        || SHOOT_EVENT_WAIT_SECONDS < 0) {
-                    throw new IllegalArgumentException(
-                            "Invalid shooting wait duration");
-                }
-
-                superstructure.setWantedState(Superstate.INTAKE);
-
+                superstructure.setWantedState(Superstate.AUTO_LOAD);
                 pathPaused = true;
-                intakeShootStage = 1;
-
-                intakeShootStageStartedNanos = now;
                 pathPauseStartedNanos = now;
-
                 return;
             }
 
@@ -743,15 +691,24 @@ headingError = wrap(targetHeading - currentHeading);
         successful = false;
         finished = true;
         status = message;
+        cancelAutoShot();
         stopOutput();
         System.out.println("PURE PURSUIT: " + message);
     }
 
     @Override
     public void end() {
+        cancelAutoShot();
         stopOutput();
         if (!finished) status = "Stopped";
         finished = true;
+    }
+
+    private void cancelAutoShot() {
+        if (pathPaused && superstructure != null) {
+            superstructure.setWantedState(Superstate.DEFAULT);
+            pathPaused = false;
+        }
     }
 
     @Override public boolean isFinished() { return finished; }

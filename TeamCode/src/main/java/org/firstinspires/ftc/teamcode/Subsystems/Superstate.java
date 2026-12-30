@@ -7,6 +7,8 @@ public enum Superstate {
     OUTTAKE,
     LOAD,
     FIRE,
+    AUTO_LOAD,
+    AUTO_FIRE,
     SHOOT,
     MANUAL_SHOOT
 }
