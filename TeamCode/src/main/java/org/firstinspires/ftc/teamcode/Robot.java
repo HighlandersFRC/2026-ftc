@@ -6,8 +6,6 @@ import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Drive;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.DriveIO;
 import org.firstinspires.ftc.teamcode.Subsystems.Drive.Peripherals;
@@ -17,7 +15,6 @@ import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.IntakeIO;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.ShooterIO;
-import org.firstinspires.ftc.teamcode.Subsystems.Superstate;
 import org.firstinspires.ftc.teamcode.Subsystems.Superstructure;
 
 @TeleOp
@@ -48,35 +45,14 @@ public class Robot extends LinearOpMode {
         waitForStart();
 
         boolean optionsWasPressed = false;
-        boolean shootWasPressed = false;
-
-        boolean shootEnabled = false;
 
         while (opModeIsActive()) {
-
-            // SHOOT toggle
-            boolean shootPressed = gamepad1.left_trigger > 0.5;
-
-            if (shootPressed && !shootWasPressed) {
-                shootEnabled = !shootEnabled;
-            }
-
-            shootWasPressed = shootPressed;
-
-            // State selection
-            if (gamepad1.right_bumper) {
-                superstructure.setWantedState(Superstate.MANUAL_SHOOT);
-
-            } else if (shootEnabled) {
-                superstructure.setWantedState(Superstate.SHOOT);
-
-            } else if (gamepad1.right_trigger > 0.5) {
-                superstructure.setWantedState(Superstate.INTAKE);
-
-            } else {
-                superstructure.setWantedState(Superstate.DEFAULT);
-            }
-
+            superstructure.updateTeleopControls(
+                    gamepad1.left_trigger > 0.5,
+                    gamepad1.right_trigger > 0.5,
+                    gamepad1.left_bumper,
+                    gamepad1.right_bumper
+            );
             superstructure.periodic();
 
             drive.teleopFieldCentric(
@@ -98,15 +74,11 @@ public class Robot extends LinearOpMode {
 
             TelemetryPacket packet = new TelemetryPacket();
 
-            packet.put("Shooter/MASTER_POS", shooterIO.getMasterPos());
-            packet.put("Shooter/SLAVE_POS", shooterIO.getSlavePos());
+            double[] shooterCurrent = shooterIO.motorCurrent();
+            packet.put("Shooter/MASTER_CURRENT", shooterCurrent[0]);
+            packet.put("Shooter/SLAVE_CURRENT", shooterCurrent[1]);
 
-            packet.put("Shooter/MASTER_CURRENT", shooterIO.motorCurrent()[0]);
-            packet.put("Shooter/SLAVE_CURRENT", shooterIO.motorCurrent()[1]);
-
-            packet.put("Shooter/downPositionReached", shooter.downPositionReached);
-
-            packet.put("Shooter/Toggle Enabled", shootEnabled);
+            packet.put("Shooter/State", superstructure.getSystemState().name());
 
             FtcDashboard.getInstance().sendTelemetryPacket(packet);
         }

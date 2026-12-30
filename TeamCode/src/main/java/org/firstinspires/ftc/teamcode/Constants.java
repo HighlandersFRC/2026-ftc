@@ -62,13 +62,11 @@ public class Constants {
     }
 
     public static class Catapult {
-        public static final double CATAPULT_MOTOR_DOWN = 1000.0;
-        public static final double CATAPULT_MOTOR_UP = 20.0;
-        public static final double CATAPULT_TOLERANCE = 1.0;
-        public static final double CATAPULT_HOLD_KP = 0.01;
-        public static final double CATAPULT_HOLD_POWER = 0.08;
-
-        public static final PID CATAPULT_TARGET_PID = new PID(0.01, 0.0, 0.005);
+        // Open-loop hard-stop control. Tune power and travel times on the robot.
+        public static final double CATAPULT_LOAD_POWER = 0.75;
+        public static final double CATAPULT_FIRE_POWER = -1.0;
+        public static final double CATAPULT_LOAD_SECONDS = 1.75; // Autonomous only
+        public static final double CATAPULT_FIRE_SECONDS = 0.75;
 
         // Indexer because it relates to this
         public static final double INDEXER_LOAD_POSITION = 0.2; // Tune
@@ -77,7 +75,7 @@ public class Constants {
 
     public static class Intake {
         public static final double INTAKE_SPEED = 100.0;
-        public static final double OUTTAKE_SPEED = INTAKE_SPEED * -1.0; // This is for tuning just in case the outtake is diff than intake
+        public static final double OUTTAKE_SPEED = INTAKE_SPEED; // This is for tuning just in case the outtake is diff than intake
         public static final double DEFAULT_SPEED = 0.0;
     }
 

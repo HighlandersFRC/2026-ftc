@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Subsystems.Indexer.Indexer;
 import org.firstinspires.ftc.teamcode.Subsystems.Indexer.IndexerState;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
@@ -19,14 +20,10 @@ public class Superstructure extends SubsystemBase {
 
     private Superstate wantedState = Superstate.IDLE;
     private Superstate systemState = Superstate.IDLE;
+    private long stateStartedNanos;
+    private boolean shootWasPressed;
 
     private boolean isRed;
-
-    // Shooter load delay
-    private static final long SHOOTER_LOAD_DELAY = 1_750_000_000L;
-
-    private long shooterLoadStartTime = 0;
-    private boolean shooterDelayStarted = false;
 
     public Superstructure(String name, boolean isRed, Intake intake, Shooter shooter, Indexer indexer) {
         super(name);
@@ -43,19 +40,52 @@ public class Superstructure extends SubsystemBase {
     }
 
     public void setWantedState(Superstate state) {
-
-        // Reset delay whenever we leave SHOOT
-        if (state != Superstate.SHOOT) {
-            shooterDelayStarted = false;
-        }
-
         wantedState = state;
+    }
+
+    public Superstate getSystemState() {
+        return systemState;
+    }
+
+    public void updateTeleopControls(boolean shootPressed, boolean intakePressed, boolean manualShootPressed, boolean outtakePressed) {
+        boolean shootTapped = shootPressed && !shootWasPressed;
+        shootWasPressed = shootPressed;
+
+        if (manualShootPressed) {
+            setWantedState(Superstate.MANUAL_SHOOT);
+        } else if (wantedState == Superstate.FIRE) {
+            // The periodic state machine completes the firing stroke.
+            return;
+        } else if (wantedState == Superstate.LOAD) {
+            // Keep loading until the driver taps again; don't wait on any sensor or timer.
+            if (shootTapped) {
+                setWantedState(Superstate.FIRE);
+            }
+        } else if (shootTapped) {
+            setWantedState(Superstate.LOAD);
+        } else if (outtakePressed) {
+            setWantedState(Superstate.OUTTAKE);
+        } else {
+            setWantedState(intakePressed ? Superstate.INTAKE : Superstate.DEFAULT);
+        }
     }
 
     @Override
     public void periodic() {
+        long now = System.nanoTime();
+        double elapsedSeconds = (now - stateStartedNanos) * 1e-9;
 
-        systemState = wantedState;
+        // FIRE is a one-shot state. After its timed UP stroke, return to DEFAULT.
+        if (systemState == Superstate.FIRE && wantedState == Superstate.FIRE
+                && elapsedSeconds >= Constants.Catapult.CATAPULT_FIRE_SECONDS) {
+            setWantedState(Superstate.DEFAULT);
+        }
+
+        if (systemState != wantedState) {
+            systemState = wantedState;
+            stateStartedNanos = now;
+            elapsedSeconds = 0.0;
+        }
 
         switch (systemState) {
 
@@ -83,33 +113,38 @@ public class Superstructure extends SubsystemBase {
                 indexer.setWantedState(IndexerState.DEFAULT);
                 break;
 
-            case SHOOT:
-
+            case LOAD:
                 intake.setWantedState(IntakeState.INTAKE_HOLD);
+                shooter.setWantedState(ShooterState.LOAD);
+                indexer.setWantedState(IndexerState.LOAD);
+                break;
 
-                // Start timer when SHOOT is first scheduled
-                if (!shooterDelayStarted) {
-                    shooterLoadStartTime = System.nanoTime();
-                    shooterDelayStarted = true;
-                }
+            case FIRE:
+                intake.setWantedState(IntakeState.INTAKE_HOLD);
+                shooter.setWantedState(ShooterState.SHOOT);
+                indexer.setWantedState(IndexerState.LOAD);
+                break;
 
-                // Keep indexer in LOAD
+            case SHOOT:
+                intake.setWantedState(IntakeState.INTAKE_HOLD);
                 indexer.setWantedState(IndexerState.LOAD);
 
-                // Wait 3 seconds before shooting
-                if (System.nanoTime() - shooterLoadStartTime >= SHOOTER_LOAD_DELAY) {
+                // Preserve autonomous's timed load and fire sequence.
+                if (elapsedSeconds < Constants.Catapult.CATAPULT_LOAD_SECONDS) {
+                    shooter.setWantedState(ShooterState.LOAD);
+                } else if (elapsedSeconds < Constants.Catapult.CATAPULT_LOAD_SECONDS
+                        + Constants.Catapult.CATAPULT_FIRE_SECONDS) {
                     shooter.setWantedState(ShooterState.SHOOT);
                 } else {
-                    shooter.setWantedState(ShooterState.LOAD);
+                    shooter.setWantedState(ShooterState.DEFAULT);
                 }
 
                 break;
 
             case MANUAL_SHOOT:
-
-                // Will add autotargeting dw
                 intake.setWantedState(IntakeState.DEFAULT);
-                shooter.setWantedState(ShooterState.SHOOT);
+                shooter.setWantedState(elapsedSeconds < Constants.Catapult.CATAPULT_FIRE_SECONDS
+                        ? ShooterState.SHOOT : ShooterState.DEFAULT);
                 indexer.setWantedState(IndexerState.LOAD);
 
                 break;

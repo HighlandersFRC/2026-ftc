@@ -5,6 +5,8 @@ public enum Superstate {
     IDLE,
     INTAKE,
     OUTTAKE,
+    LOAD,
+    FIRE,
     SHOOT,
     MANUAL_SHOOT
 }
