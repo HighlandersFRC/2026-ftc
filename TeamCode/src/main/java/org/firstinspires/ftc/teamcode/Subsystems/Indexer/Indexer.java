@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.Subsystems.Indexer;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.Constants;
+import org.firstinspires.ftc.teamcode.Tools.Constants;
 import org.firstinspires.ftc.teamcode.Subsystems.Subsystem;
 
 public class Indexer extends Subsystem {

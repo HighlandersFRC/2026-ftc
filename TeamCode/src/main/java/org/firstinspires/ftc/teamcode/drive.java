@@ -23,8 +23,6 @@ public class drive extends LinearOpMode{
         DcMotor rShooter = hardwareMap.dcMotor.get("right_shooter");
         mouse = hardwareMap.get(SparkFunOTOS.class, "mouse");
 
-        lShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
         mouse.initialize();
         mouse.setAngularUnit(AngleUnit.DEGREES);
 
@@ -33,7 +31,9 @@ public class drive extends LinearOpMode{
         if(isStopRequested()) return;
 
         while (opModeIsActive()){
-            lShooter.getCurrentPosition();
+
+            double currentPos = lShooter.getCurrentPosition();
+
             if (gamepad1.left_bumper){
                 intake.setPower(1);
                 feeder.setPower(-0.3);
